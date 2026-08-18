@@ -1,0 +1,272 @@
+/* ============================================
+   BANNER INFORMATIVO INSTITUCIONAL - VERSIÓN CLARA
+   ============================================ */
+
+.banner-informativo {
+    background: linear-gradient(135deg, #fdf8f5 0%, #f5ede6 100%);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    border-left: 6px solid #991547;
+    border-top: 1px solid #e8ddd0;
+    border-right: 1px solid #e8ddd0;
+    border-bottom: 1px solid #e8ddd0;
+    box-shadow: 0 4px 16px rgba(153, 21, 71, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Detalle decorativo - textura sutil de fondo */
+.banner-informativo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--textura-dorado-super-claro);
+    background-size: 200px 200px;
+    background-repeat: repeat;
+    opacity: 0.08;
+    z-index: 0;
+}
+
+/* Detalle decorativo - línea dorada en la parte superior */
+.banner-informativo::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #C49955, #991547, #C49955);
+    z-index: 1;
+}
+
+.banner-informativo .contenido-banner {
+    position: relative;
+    z-index: 2;
+}
+
+/* Título del banner */
+.banner-informativo .banner-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #991547;
+    margin-bottom: 0.6rem;
+}
+
+.banner-informativo .banner-titulo .icono {
+    font-size: 1.3rem;
+    color: #C49955;
+}
+
+.banner-informativo .banner-titulo span {
+    color: #991547;
+}
+
+/* Texto del banner */
+.banner-informativo .banner-texto {
+    color: #4a3a33;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.banner-informativo .banner-texto strong {
+    color: #991547;
+    font-weight: 700;
+}
+
+.banner-informativo .banner-texto .highlight-oro {
+    color: #a67c3a;
+    font-weight: 600;
+}
+
+/* Versión simple (para usar sin textura) */
+.banner-informativo-simple {
+    background: linear-gradient(135deg, #fdf8f5 0%, #f5ede6 100%);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    border-left: 6px solid #991547;
+    border-top: 1px solid #e8ddd0;
+    border-right: 1px solid #e8ddd0;
+    border-bottom: 1px solid #e8ddd0;
+    box-shadow: 0 4px 16px rgba(153, 21, 71, 0.08);
+}
+
+/* Decoración superior */
+.banner-informativo-simple .banner-deco {
+    height: 3px;
+    background: linear-gradient(90deg, #C49955, #991547, #C49955);
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+}
+
+.banner-informativo-simple .banner-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #991547;
+    margin-bottom: 0.6rem;
+}
+
+.banner-informativo-simple .banner-titulo .icono {
+    font-size: 1.3rem;
+    color: #C49955;
+}
+
+.banner-informativo-simple .banner-titulo span {
+    color: #991547;
+}
+
+.banner-informativo-simple .banner-texto {
+    color: #4a3a33;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.banner-informativo-simple .banner-texto strong {
+    color: #991547;
+    font-weight: 700;
+}
+
+.banner-informativo-simple .banner-texto .highlight-oro {
+    color: #a67c3a;
+    font-weight: 600;
+}
+
+.tramite-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.tramite-card:hover {
+    border-color: #991547;
+    box-shadow: 0 4px 12px rgba(153, 21, 71, 0.1);
+}
+
+.tramite-card.seleccionado {
+    border-color: #991547;
+    background-color: #fdf2f6;
+}
+
+.tramite-card .contenido {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tramite-card .checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    cursor: pointer;
+    accent-color: #991547;
+    flex-shrink: 0;
+}
+
+.tramite-card .info {
+    flex: 1;
+    min-width: 0;
+}
+
+.tramite-card .info .badge-nivel {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.tramite-card .info .badge-nivel.federal {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.tramite-card .info .badge-nivel.estatal {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.tramite-card .info .badge-nivel.municipal {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.tramite-card .info .nombre-tramite {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.tramite-card .info .dependencia {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.tramite-card .info .razones {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    margin-top: 0.125rem;
+}
+
+.tramite-card .info .peso {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #991547;
+    margin-top: 0.125rem;
+}
+
+.acciones-footer {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.acciones-footer .btn-secundario {
+    padding: 0.5rem 1rem;
+    background-color: #e5e7eb;
+    color: #374151;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.acciones-footer .btn-secundario:hover {
+    background-color: #d1d5db;
+}
+
+.acciones-footer .btn-primario {
+    padding: 0.5rem 1.5rem;
+    background-color: #991547;
+    color: #ffffff;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.acciones-footer .btn-primario:hover {
+    background-color: #7a1039;
+}
+
+.acciones-footer .btn-primario:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

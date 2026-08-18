@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Buscar Trámites - Ruta del Emprendedor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tramite-result {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        border: 1px solid #e5e7eb;
+        transition: all 0.2s ease;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .tramite-result:hover {
+        border-color: #991547;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .tramite-result .info {
+        flex: 1;
+    }
+    .tramite-result .info .nombre {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.95rem;
+    }
+    .tramite-result .info .dependencia {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 0.1rem;
+    }
+    .tramite-result .info .nivel-badge {
+        font-size: 0.6rem;
+        padding: 0.15rem 0.6rem;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .nivel-badge.nivel-federal {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    .nivel-badge.nivel-estatal {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .nivel-badge.nivel-municipal {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+    
+    .search-bar {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    .search-bar input {
+        flex: 1;
+        padding: 0.8rem 1.2rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        min-width: 200px;
+    }
+    .search-bar input:focus {
+        border-color: #991547;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(153,21,71,0.08);
+    }
+    .search-bar select {
+        padding: 0.8rem 1.2rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: white;
+        cursor: pointer;
+        min-width: 150px;
+    }
+    .search-bar button {
+        padding: 0.8rem 2rem;
+        background: #991547;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .search-bar button:hover {
+        background: #771139;
+        transform: scale(1.02);
+    }
+    
+    .btn-agregar {
+        padding: 0.4rem 1.2rem;
+        background: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .btn-agregar:hover {
+        background: #15803d;
+        transform: scale(1.05);
+    }
+    .btn-agregar:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* ===== FILTROS TIPO TABS ===== */
+    .filtros-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        padding: 0.5rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+    .filtro-tab {
+        padding: 0.5rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #6b7280;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .filtro-tab:hover {
+        background: #e5e7eb;
+        color: #1f2937;
+    }
+    .filtro-tab.active {
+        background: #991547;
+        color: white;
+    }
+    .filtro-tab .count {
+        background: rgba(255,255,255,0.2);
+        padding: 0.05rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        margin-left: 0.3rem;
+    }
+    .filtro-tab.active .count {
+        background: rgba(255,255,255,0.3);
+    }
+    .filtro-tab .count-federal {
+        background: #dbeafe;
+        color: #2563eb;
+        padding: 0.05rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        margin-left: 0.3rem;
+    }
+    .filtro-tab .count-estatal {
+        background: #fef3c7;
+        color: #d97706;
+        padding: 0.05rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        margin-left: 0.3rem;
+    }
+    .filtro-tab .count-municipal {
+        background: #dcfce7;
+        color: #16a34a;
+        padding: 0.05rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        margin-left: 0.3rem;
+    }
+
+    @media (max-width: 768px) {
+        .tramite-result {
+            flex-wrap: wrap;
+            padding: 1rem;
+        }
+        .search-bar input {
+            min-width: 100%;
+        }
+        .search-bar select {
+            min-width: 100%;
+        }
+        .filtros-tabs {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            gap: 0.3rem;
+        }
+        .filtro-tab {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-5xl pt-20 md:pt-24 lg:pt-28">
+
+    <!-- ===== ENCABEZADO ===== -->
+    <div class="mb-6">
+        <a href="{% url 'ruta_emprendedor:mi_expediente' %}" class="text-[#991547] hover:text-[#771139] transition">
+            <i class="fas fa-arrow-left mr-2"></i> Volver a mi expediente
+        </a>
+        <h1 class="text-3xl font-bold text-[#991547] mt-3">
+            <i class="fas fa-search mr-3"></i>Buscar Trámites
+        </h1>
+        <p class="text-gray-600 mt-1">
+            Encuentra y agrega trámites a tu expediente
+            {% if municipio_usuario %}
+            <span class="text-sm text-gray-400 ml-2">(Municipio: <strong>{{ municipio_usuario }}</strong>)</span>
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- ===== FILTROS TIPO TABS ===== -->
+    <div class="filtros-tabs">
+        <a href="?{% if search %}search={{ search }}&{% endif %}nivel=" 
+           class="filtro-tab {% if not nivel_selected or nivel_selected == '' %}active{% endif %}">
+            <i class="fas fa-list mr-1"></i> Todos
+            <span class="count">{{ total_count }}</span>
+        </a>
+        <a href="?{% if search %}search={{ search }}&{% endif %}nivel=federal" 
+           class="filtro-tab {% if nivel_selected == 'federal' %}active{% endif %}">
+            <i class="fas fa-flag-usa mr-1"></i> Federal
+            <span class="count-federal">{{ federales_count }}</span>
+        </a>
+        <a href="?{% if search %}search={{ search }}&{% endif %}nivel=estatal" 
+           class="filtro-tab {% if nivel_selected == 'estatal' %}active{% endif %}">
+            <i class="fas fa-building mr-1"></i> Estatal
+            <span class="count-estatal">{{ estatales_count }}</span>
+        </a>
+        <a href="?{% if search %}search={{ search }}&{% endif %}nivel=municipal" 
+           class="filtro-tab {% if nivel_selected == 'municipal' %}active{% endif %}">
+            <i class="fas fa-city mr-1"></i> Municipal
+            <span class="count-municipal">{{ municipales_count }}</span>
+        </a>
+    </div>
+
+    <!-- ===== BUSCADOR ===== -->
+    <form method="GET" class="search-bar">
+        <input type="text" name="search" placeholder="Buscar por nombre, dependencia..." value="{{ search }}">
+        <button type="submit"><i class="fas fa-search mr-2"></i>Buscar</button>
+        {% if search or nivel_selected %}
+        <a href="{% url 'ruta_emprendedor:buscar_agregar_tramites' %}" 
+           class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition flex items-center">
+            <i class="fas fa-times mr-1"></i> Limpiar
+        </a>
+        {% endif %}
+    </form>
+
+    <!-- ===== RESULTADOS ===== -->
+    {% if tramites %}
+    <p class="text-sm text-gray-500 mb-4">{{ total_resultados }} resultados encontrados</p>
+    
+    {% for t in tramites %}
+    <div class="tramite-result">
+        <div class="info">
+            <div class="nombre">{{ t.nombre }}</div>
+            <div class="dependencia">
+                <span class="nivel-badge nivel-{{ t.nivel_gobierno|lower }}">
+                    {{ t.nivel_gobierno }}
+                </span>
+                <span class="ml-2"><i class="fas fa-building mr-1"></i> {{ t.dependencia }}</span>
+                {% if t.municipio %}
+                <span class="ml-2 text-gray-400"><i class="fas fa-map-pin mr-1"></i> {{ t.municipio }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <form method="POST" action="{% url 'ruta_emprendedor:agregar_tramite_expediente' t.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-agregar">
+                <i class="fas fa-plus mr-1"></i> Agregar
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+
+    <!-- ===== PAGINACIÓN ===== -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-center gap-2 mt-6 flex-wrap">
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if search %}&search={{ search }}{% endif %}{% if nivel_selected %}&nivel={{ nivel_selected }}{% endif %}" 
+           class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm">Primera</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if nivel_selected %}&nivel={{ nivel_selected }}{% endif %}" 
+           class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm">Anterior</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-[#991547] text-white rounded-lg text-sm">{{ page_obj.number }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if nivel_selected %}&nivel={{ nivel_selected }}{% endif %}" 
+           class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm">Siguiente</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if nivel_selected %}&nivel={{ nivel_selected }}{% endif %}" 
+           class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm">Última</a>
+        {% endif %}
+    </div>
+    <div class="text-center text-sm text-gray-400 mt-2">
+        Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} trámites
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-2xl border border-gray-200">
+        <i class="fas fa-inbox text-5xl text-gray-300 mb-4 block"></i>
+        <h3 class="text-xl font-medium text-gray-500">No se encontraron trámites</h3>
+        <p class="text-gray-400">Intenta con otros términos de búsqueda</p>
+        <a href="{% url 'ruta_emprendedor:buscar_agregar_tramites' %}" 
+           class="inline-block mt-4 bg-[#991547] text-white px-6 py-2 rounded-full hover:bg-[#771139] transition">
+            <i class="fas fa-undo mr-2"></i> Limpiar búsqueda
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

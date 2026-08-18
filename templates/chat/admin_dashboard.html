@@ -1,0 +1,74 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+
+{% block title %}Panel de Chat - Administración{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">💬 Chat en Vivo con Inversionistas</h3>
+                </div>
+                <div class="card-body">
+                    <div id="adminChat" style="height: 500px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #f9f9f9;">
+                        {% for msg in messages %}
+                        <div class="message {% if msg.is_admin %}text-end{% endif %} mb-3">
+                            <small class="text-muted">{{ msg.timestamp|date:"H:i" }}</small>
+                            <div class="d-inline-block p-2 rounded {% if msg.is_admin %}bg-primary text-white{% else %}bg-light border{% endif %}">
+                                <strong>{{ msg.user_name }}</strong>: {{ msg.message }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="input-group">
+                            <input type="text" id="adminInput" class="form-control" placeholder="Escribe tu respuesta...">
+                            <button id="adminSend" class="btn btn-primary">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ws = new WebSocket('ws://' + location.host + '/ws/chat/');
+    
+    ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        const chatDiv = document.getElementById('adminChat');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message mb-3 ' + (data.is_admin ? 'text-end' : '');
+        messageDiv.innerHTML = `
+            <small class="text-muted">${data.timestamp}</small>
+            <div class="d-inline-block p-2 rounded ${data.is_admin ? 'bg-primary text-white' : 'bg-light border'}">
+                <strong>${escapeHtml(data.user_name)}</strong>: ${escapeHtml(data.message)}
+            </div>
+        `;
+        chatDiv.appendChild(messageDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    };
+    
+    document.getElementById('adminSend').onclick = () => {
+        const input = document.getElementById('adminInput');
+        if (input.value.trim()) {
+            ws.send(JSON.stringify({
+                message: input.value,
+                user_name: 'Admin',
+                is_admin: true
+            }));
+            input.value = '';
+        }
+    };
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}

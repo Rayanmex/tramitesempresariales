@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ municipio.nombre }} - Ventanilla Digital{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 20px rgba(153,21,71,0.1); }
+        50% { box-shadow: 0 0 40px rgba(153,21,71,0.2); }
+    }
+    
+    .detalle-container {
+        animation: slideUp 0.6s ease forwards;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .detalle-header {
+        background: linear-gradient(135deg, #991547 0%, #771139 50%, #4a0a22 100%);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease;
+    }
+    .detalle-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(212,165,85,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .detalle-header .content { position: relative; z-index: 2; }
+    .detalle-header h1 {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: white;
+    }
+    .detalle-header .subtitle {
+        color: rgba(255,255,255,0.7);
+        font-size: 1rem;
+    }
+    .detalle-header .badge-fortaleza {
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        background: rgba(255,255,255,0.15);
+        color: #D4A555;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .detalle-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        border: 1px solid rgba(0,0,0,0.04);
+        animation: slideUp 0.6s ease forwards;
+    }
+    .detalle-card:nth-child(1) { animation-delay: 0.05s; }
+    .detalle-card:nth-child(2) { animation-delay: 0.1s; }
+    .detalle-card:nth-child(3) { animation-delay: 0.15s; }
+    
+    .detalle-card .card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #991547;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.8rem;
+    }
+    .info-item {
+        background: #f9fafb;
+        padding: 0.6rem 1rem;
+        border-radius: 10px;
+        border: 1px solid #f3f4f6;
+    }
+    .info-item .label {
+        font-size: 0.6rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+    }
+    .info-item .value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-top: 0.1rem;
+    }
+    .info-item .value .si { color: #16a34a; }
+    
+    .btn-invertir {
+        display: inline-block;
+        background: linear-gradient(135deg, #991547, #771139);
+        color: white;
+        padding: 0.8rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        box-shadow: 0 4px 20px rgba(153,21,71,0.3);
+        animation: pulseGlow 2s infinite;
+    }
+    .btn-invertir:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 35px rgba(153,21,71,0.4);
+    }
+    
+    .btn-volver {
+        display: inline-block;
+        color: #6b7280;
+        padding: 0.6rem 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        background: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .btn-volver:hover {
+        background: #f9fafb;
+        border-color: #991547;
+        color: #991547;
+    }
+    
+    .actions-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f3f4f6;
+    }
+    
+    .empty-value {
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .detalle-header h1 { font-size: 2rem; }
+        .detalle-header { padding: 1.5rem; }
+        .info-grid { grid-template-columns: 1fr; }
+        .actions-row { flex-direction: column; align-items: stretch; }
+        .btn-invertir { text-align: center; }
+        .btn-volver { text-align: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl pt-20 md:pt-24 lg:pt-28">
+
+    {% if municipio %}
+    <div class="detalle-container">
+
+        <!-- ===== HEADER ===== -->
+        <div class="detalle-header">
+            <div class="content">
+                <div class="flex justify-between items-start flex-wrap gap-2">
+                    <div>
+                        <h1>{{ municipio.nombre }}</h1>
+                        <div class="subtitle">
+                            <i class="fas fa-map-pin mr-1"></i> {{ municipio.cabecera_municipal }}
+                        </div>
+                        {% if municipio.ranking_poblacion %}
+                        <span class="badge-fortaleza">#{{ municipio.ranking_poblacion }} en población</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'info_general:comparativa_municipios' %}" class="btn-volver">
+                        <i class="fas fa-arrow-left mr-1"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MERCADO ===== -->
+        {% if municipio.poblacion or municipio.superficie_km2 or municipio.densidad_poblacional or municipio.actividad_economica_principal %}
+        <div class="detalle-card">
+            <div class="card-title">📊 Mercado</div>
+            <div class="info-grid">
+                {% if municipio.poblacion %}
+                <div class="info-item">
+                    <div class="label">👥 Población</div>
+                    <div class="value">{{ municipio.poblacion|floatformat:0 }}</div>
+                </div>
+                {% endif %}
+                {% if municipio.superficie_km2 %}
+                <div class="info-item">
+                    <div class="label">📏 Superficie</div>
+                    <div class="value">{{ municipio.superficie_km2|floatformat:0 }} km²</div>
+                </div>
+                {% endif %}
+                {% if municipio.densidad_poblacional %}
+                <div class="info-item">
+                    <div class="label">📊 Densidad</div>
+                    <div class="value">{{ municipio.densidad_poblacional|floatformat:0 }} hab/km²</div>
+                </div>
+                {% endif %}
+                {% if municipio.actividad_economica_principal %}
+                <div class="info-item">
+                    <div class="label">🏢 Actividad principal</div>
+                    <div class="value">{{ municipio.actividad_economica_principal }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== ENERGÍA ===== -->
+        {% if municipio.produccion_petrolera or municipio.refinería or municipio.instalaciones_pemex or municipio.oficinas_pemex or municipio.nodo_energetico_estatal or municipio.campos_petroleros %}
+        <div class="detalle-card">
+            <div class="card-title">⚡ Energía</div>
+            <div class="info-grid">
+                {% if municipio.produccion_petrolera %}
+                <div class="info-item">
+                    <div class="label">🛢️ Producción petrolera</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.refinería %}
+                <div class="info-item">
+                    <div class="label">🏭 Refinería</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.instalaciones_pemex %}
+                <div class="info-item">
+                    <div class="label">🏢 Instalaciones PEMEX</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.oficinas_pemex %}
+                <div class="info-item">
+                    <div class="label">🏢 Oficinas PEMEX</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.nodo_energetico_estatal %}
+                <div class="info-item">
+                    <div class="label">⚡ Nodo energético</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.campos_petroleros %}
+                <div class="info-item">
+                    <div class="label">🛢️ Campos petroleros</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== AGROINDUSTRIA ===== -->
+        {% if municipio.actividad_agricola or municipio.actividad_ganadera or municipio.cultivos_principales %}
+        <div class="detalle-card">
+            <div class="card-title">🌾 Agroindustria</div>
+            <div class="info-grid">
+                {% if municipio.actividad_agricola %}
+                <div class="info-item">
+                    <div class="label">🚜 Actividad agrícola</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.actividad_ganadera %}
+                <div class="info-item">
+                    <div class="label">🐄 Actividad ganadera</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.cultivos_principales %}
+                <div class="info-item">
+                    <div class="label">🌱 Cultivos principales</div>
+                    <div class="value">{{ municipio.cultivos_principales }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== LOGÍSTICA ===== -->
+        {% if municipio.puerto_maritimo or municipio.estacion_tren_maya or municipio.distancia_villahermosa_km or municipio.distancia_dos_bocas_km %}
+        <div class="detalle-card">
+            <div class="card-title">🚛 Logística</div>
+            <div class="info-grid">
+                {% if municipio.puerto_maritimo %}
+                <div class="info-item">
+                    <div class="label">🚢 Puerto marítimo</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.estacion_tren_maya %}
+                <div class="info-item">
+                    <div class="label">🚂 Tren Maya</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+                {% if municipio.distancia_villahermosa_km %}
+                <div class="info-item">
+                    <div class="label">📍 Distancia a Villahermosa</div>
+                    <div class="value">{{ municipio.distancia_villahermosa_km }} km</div>
+                </div>
+                {% endif %}
+                {% if municipio.distancia_dos_bocas_km %}
+                <div class="info-item">
+                    <div class="label">📍 Distancia a Dos Bocas</div>
+                    <div class="value">{{ municipio.distancia_dos_bocas_km }} km</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== TURISMO ===== -->
+        {% if municipio.atractivos_turisticos or municipio.zona_arqueologica %}
+        <div class="detalle-card">
+            <div class="card-title">🏨 Turismo</div>
+            <div class="info-grid">
+                {% if municipio.atractivos_turisticos %}
+                <div class="info-item">
+                    <div class="label">🏛️ Atractivos turísticos</div>
+                    <div class="value">{{ municipio.atractivos_turisticos }}</div>
+                </div>
+                {% endif %}
+                {% if municipio.zona_arqueologica %}
+                <div class="info-item">
+                    <div class="label">🏛️ Zona arqueológica</div>
+                    <div class="value"><span class="si">✅ Sí</span></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== OPORTUNIDADES ===== -->
+        {% if municipio.sectores_recomendados or municipio.proyectos_federales %}
+        <div class="detalle-card">
+            <div class="card-title">🎯 Oportunidades de inversión</div>
+            <div class="info-grid">
+                {% if municipio.sectores_recomendados %}
+                <div class="info-item">
+                    <div class="label">📈 Sectores recomendados</div>
+                    <div class="value">{{ municipio.sectores_recomendados }}</div>
+                </div>
+                {% endif %}
+                {% if municipio.proyectos_federales %}
+                <div class="info-item">
+                    <div class="label">🏛️ Proyectos federales</div>
+                    <div class="value">{{ municipio.proyectos_federales }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== ACCIONES ===== -->
+        <div class="actions-row">
+            <a href="{% url 'info_general:comparativa_municipios' %}" class="btn-volver">
+                <i class="fas fa-arrow-left mr-1"></i> Ver todos los municipios
+            </a>
+            <a href="{% url 'ruta_emprendedor:registro_rapido' %}" 
+            class="inline-block bg-[#991547] text-white px-8 py-3 rounded-full hover:bg-[#771139] transition shadow-lg hover:shadow-xl font-semibold text-lg">
+                <i class="fas fa-rocket mr-2"></i> Comenzar a invertir
+            </a>
+        </div>
+
+    </div>
+
+    {% else %}
+    <!-- ===== MUNICIPIO NO ENCONTRADO ===== -->
+    <div class="text-center py-16">
+        <i class="fas fa-city text-6xl text-gray-300 mb-4 block"></i>
+        <h3 class="text-2xl font-bold text-gray-700">Municipio no encontrado</h3>
+        <p class="text-gray-500 mt-2">El municipio que buscas no existe o ha sido eliminado.</p>
+        <a href="{% url 'info_general:comparativa_municipios' %}" class="inline-block mt-4 bg-[#991547] text-white px-6 py-2 rounded-lg hover:bg-[#771139] transition">
+            <i class="fas fa-arrow-left mr-1"></i> Volver a la lista
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    // Animación de entrada para las tarjetas
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.detalle-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 + (index * 100));
+        });
+    });
+</script>
+{% endblock %}

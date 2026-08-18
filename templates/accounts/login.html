@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - Ventanilla Digital{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-4">
+                <img src="{% static 'img/logo.svg' %}" alt="Logo" class="h-16 w-auto">
+            </div>
+            <h2 class="text-3xl font-bold text-[#991547]">Bienvenido</h2>
+            <p class="text-gray-600 mt-2">Inicia sesión para acceder a tu cuenta</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-3 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Correo electrónico</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.username.errors }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Contraseña</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.password.errors }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="w-full bg-[#991547] text-white py-3 rounded-lg font-semibold hover:bg-[#771139] transition">
+                <i class="fas fa-sign-in-alt mr-2"></i> Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-gray-600">
+                ¿No tienes cuenta? 
+                <!-- ⬇️ CAMBIADO AQUÍ ⬇️ -->
+                <a href="{% url 'ruta_emprendedor:registro_rapido' %}" class="text-[#991547] font-semibold hover:underline">
+                    Regístrate aquí
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

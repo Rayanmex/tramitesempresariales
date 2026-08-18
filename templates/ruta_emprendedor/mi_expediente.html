@@ -1,0 +1,522 @@
+<!-- templates/ruta_emprendedor/mi_expediente.html -->
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mi Expediente - Ruta de Trámites{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ============================================================
+       BANNER INFORMATIVO INSTITUCIONAL
+       ============================================================ */
+    .banner-informativo {
+        background: #fdf8f5;
+        border-left: 4px solid #991547;
+        border-radius: 8px;
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.8rem;
+        color: #4a3a33;
+        border-top: 1px solid #f0ece7;
+        border-right: 1px solid #f0ece7;
+        border-bottom: 1px solid #f0ece7;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .banner-informativo .icono {
+        color: #991547;
+        font-size: 1rem;
+        margin-top: 0.1rem;
+        flex-shrink: 0;
+    }
+    .banner-informativo strong {
+        color: #991547;
+    }
+    .banner-informativo .texto {
+        line-height: 1.5;
+    }
+
+    /* ============================================================
+       ENCABEZADO
+       ============================================================ */
+    .expediente-header {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+    @media (min-width: 768px) {
+        .expediente-header {
+            flex-direction: row;
+            align-items: center;
+        }
+    }
+    .expediente-header .titulo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    .expediente-header .titulo i {
+        color: #991547;
+        margin-right: 0.5rem;
+    }
+    .expediente-header .subtitulo {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+    }
+    .expediente-header .btn-agregar {
+        padding: 0.5rem 1.25rem;
+        background: #991547;
+        color: white;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        margin-top: 0.75rem;
+        border: none;
+        text-decoration: none;
+    }
+    .expediente-header .btn-agregar:hover {
+        background: #7a1039;
+        text-decoration: none;
+        color: white;
+    }
+    @media (min-width: 768px) {
+        .expediente-header .btn-agregar {
+            margin-top: 0;
+        }
+    }
+
+    /* ============================================================
+       TARJETAS DE TRÁMITES
+       ============================================================ */
+    .tramite-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .tramite-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: #991547;
+    }
+    .tramite-card .contenido {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* Número secuencial */
+    .tramite-card .numero {
+        width: 2rem;
+        height: 2rem;
+        min-width: 2rem;
+        background: #991547;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+    }
+
+    /* Checkbox */
+    .tramite-card .checkbox {
+        width: 1.25rem;
+        height: 1.25rem;
+        cursor: pointer;
+        accent-color: #991547;
+        flex-shrink: 0;
+    }
+    .tramite-card .checkbox:checked {
+        accent-color: #991547;
+    }
+
+    /* Información */
+    .tramite-card .info {
+        flex: 1;
+        min-width: 0;
+    }
+    .tramite-card .info .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+    .tramite-card .info .badge-nivel {
+        font-size: 0.65rem;
+        font-weight: 600;
+        padding: 0.125rem 0.625rem;
+        border-radius: 9999px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    .tramite-card .info .badge-nivel.federal {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    .tramite-card .info .badge-nivel.estatal {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .tramite-card .info .badge-nivel.municipal {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .tramite-card .info .badge-estado {
+        font-size: 0.65rem;
+        font-weight: 600;
+        padding: 0.125rem 0.625rem;
+        border-radius: 9999px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    .tramite-card .info .badge-estado.pendiente {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+    .tramite-card .info .badge-estado.en_proceso {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .tramite-card .info .badge-estado.completado {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .tramite-card .info .nombre-tramite {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .tramite-card .info .dependencia {
+        font-size: 0.8rem;
+        color: #6b7280;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .tramite-card .info .dependencia i {
+        margin-right: 0.25rem;
+    }
+    .tramite-card .info .razones {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 0.125rem;
+    }
+    .tramite-card .info .razones i {
+        margin-right: 0.25rem;
+    }
+
+    /* Acciones */
+    .tramite-card .acciones {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        flex-shrink: 0;
+        margin-left: 0.5rem;
+    }
+    .tramite-card .acciones .btn-accion {
+        padding: 0.5rem;
+        color: #9ca3af;
+        border-radius: 9999px;
+        transition: all 0.2s ease;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .tramite-card .acciones .btn-accion:hover {
+        color: #991547;
+        background: #f3f4f6;
+        text-decoration: none;
+    }
+    .tramite-card .acciones .btn-accion.eliminar:hover {
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Estado vacío */
+    .estado-vacio {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0ece7;
+    }
+    .estado-vacio .icono {
+        font-size: 4rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+    .estado-vacio .titulo {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #4b5563;
+        margin-bottom: 0.5rem;
+    }
+    .estado-vacio .descripcion {
+        color: #6b7280;
+        margin-bottom: 1rem;
+    }
+    .estado-vacio .btn-primario {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        background: #991547;
+        color: white;
+        border-radius: 0.5rem;
+        transition: background 0.2s ease;
+        text-decoration: none;
+    }
+    .estado-vacio .btn-primario:hover {
+        background: #7a1039;
+        text-decoration: none;
+        color: white;
+    }
+
+    /* Pie de página */
+    .expediente-footer {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .expediente-footer .btn-secundario {
+        padding: 0.5rem 1rem;
+        background: #e5e7eb;
+        color: #374151;
+        border-radius: 0.5rem;
+        transition: background 0.2s ease;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+    .expediente-footer .btn-secundario:hover {
+        background: #d1d5db;
+        text-decoration: none;
+        color: #374151;
+    }
+    .expediente-footer .btn-primario {
+        padding: 0.5rem 1.5rem;
+        background: #991547;
+        color: white;
+        border-radius: 0.5rem;
+        transition: background 0.2s ease;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+    .expediente-footer .btn-primario:hover {
+        background: #7a1039;
+        text-decoration: none;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl">
+
+    <!-- ============================================================
+    BANNER INFORMATIVO
+    ============================================================ -->
+    <div class="banner-informativo">
+        <span class="icono"><i class="fas fa-info-circle"></i></span>
+        <div class="texto">
+            <strong>Tabasco INVEST</strong> es un instrumento de orientación y vinculación, 
+            alineado con las atribuciones de la <strong>Secretaría de Turismo y Desarrollo Económico</strong>. 
+            La herramienta permite acercar <strong>información útil</strong> y señalar las posibles 
+            <strong>dependencias o autoridades competentes</strong> para la atención de trámites específicos.
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ENCABEZADO
+    ============================================================ -->
+    <div class="expediente-header">
+        <div>
+            <h1 class="titulo">
+                <i class="fas fa-folder-open"></i>Mi Expediente
+            </h1>
+            <p class="subtitulo">
+                {{ total_tramites|default:"0" }} trámites en tu expediente 
+                ✅ {{ completados|default:"0" }} completados 
+                ⏳ {{ pendientes|default:"0" }} pendientes 
+                📊 {{ porcentaje|default:"0" }}% completado
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'ruta_emprendedor:buscar_agregar_tramites' %}" class="btn-agregar">
+                <i class="fas fa-plus"></i> Agregar trámites
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    LISTA DE TRÁMITES
+    ============================================================ -->
+    <div>
+        {% for item in tramites_list %}
+        <div class="tramite-card" data-tramite-id="{{ item.tramite.id }}">
+            <div class="contenido">
+                
+                <!-- Número secuencial (1, 2, 3, 4...) -->
+                <div class="numero">{{ forloop.counter }}</div>
+
+                <!-- Checkbox para marcar completado -->
+                <input type="checkbox" 
+                       class="checkbox" 
+                       data-tramite-id="{{ item.tramite.id }}"
+                       {% if item.estado == 'completado' %}checked{% endif %}
+                       onchange="actualizarEstadoTramite({{ item.tramite.id }}, this.checked)">
+
+                <!-- Información del trámite -->
+                <div class="info">
+                    <div class="tags">
+                        <span class="badge-nivel {{ item.tramite.nivel_gobierno|lower }}">
+                            {{ item.tramite.nivel_gobierno|title }}
+                        </span>
+                        <span class="badge-estado {{ item.estado }}">
+                            {{ item.estado|title }}
+                        </span>
+                    </div>
+                    <p class="nombre-tramite">{{ item.tramite.nombre }}</p>
+                    <p class="dependencia">
+                        <i class="fas fa-building"></i> {{ item.tramite.dependencia }}
+                    </p>
+                    {% if item.razones %}
+                    <p class="razones">
+                        <i class="fas fa-info-circle"></i> {{ item.razones|join:", " }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Acciones (Teléfono, Ubicación, URL, Eliminar) -->
+                <div class="acciones">
+                    {% if item.tramite.telefono %}
+                    <a href="tel:{{ item.tramite.telefono }}" 
+                       class="btn-accion" 
+                       title="Llamar">
+                        <i class="fas fa-phone"></i>
+                    </a>
+                    {% endif %}
+                    
+                    {% if item.tramite.direccion %}
+                    <a href="https://maps.google.com/?q={{ item.tramite.direccion|urlencode }}" 
+                       target="_blank"
+                       class="btn-accion" 
+                       title="Ubicación">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </a>
+                    {% endif %}
+                    
+                    {% if item.tramite.url_tramite %}
+                    <a href="{{ item.tramite.url_tramite }}" 
+                       target="_blank"
+                       class="btn-accion" 
+                       title="Hacer en línea">
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                    {% endif %}
+                    
+                    <!-- Botón Eliminar -->
+                    <form method="POST" 
+                          action="{% url 'ruta_emprendedor:eliminar_tramite_expediente' item.tramite.id %}" 
+                          class="inline" 
+                          onsubmit="return confirm('¿Estás seguro de eliminar este trámite de tu expediente?')">
+                        {% csrf_token %}
+                        <button type="submit" 
+                                class="btn-accion eliminar" 
+                                title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="estado-vacio">
+            <div class="icono"><i class="fas fa-inbox"></i></div>
+            <h3 class="titulo">No tienes trámites en tu expediente</h3>
+            <p class="descripcion">Completa tu formulario para recibir recomendaciones</p>
+            <a href="{% url 'ruta_emprendedor:formulario_emprendedor' %}" class="btn-primario">
+                Completar formulario
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ============================================================
+    PIE DE PÁGINA
+    ============================================================ -->
+    <div class="expediente-footer">
+        <div>
+            <a href="{% url 'ruta_emprendedor:buscar_agregar_tramites' %}" class="btn-secundario">
+                <i class="fas fa-search"></i> Agregar más trámites
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'ruta_emprendedor:dashboard' %}" class="btn-primario">
+                <i class="fas fa-check"></i> Confirmar y continuar
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function actualizarEstadoTramite(tramiteId, completado) {
+    const estado = completado ? 'completado' : 'pendiente';
+    
+    fetch(`/ruta-emprendedor/api/actualizar-estado-tramite/${tramiteId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+        },
+        body: JSON.stringify({ estado: estado })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Recargar para actualizar contadores
+            location.reload();
+        } else {
+            alert('Error al actualizar el estado del trámite');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al actualizar el estado del trámite');
+    });
+}
+</script>
+{% endblock %}

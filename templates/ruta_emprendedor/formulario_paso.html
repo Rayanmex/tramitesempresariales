@@ -1,0 +1,264 @@
+<!-- templates/ruta_emprendedor/formulario_paso.html -->
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Formulario - Ruta de Trámites{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/formulario.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="seccion-fondo-cajas min-h-screen py-6">
+    <div class="container mx-auto px-4 max-w-3xl pt-20 md:pt-24 lg:pt-28">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="text-center mb-6">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <img src="{% static 'images/tabasco/escudo-tabasco.svg' %}" alt="Tabasco" class="h-12 w-auto" onerror="this.style.display='none'">
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-[#991547]">
+                <i class="fas fa-clipboard-list mr-3"></i>
+                Formulario para Invertir en Tabasco
+            </h1>
+            <p class="text-gray-600 text-sm">
+                Paso {{ paso }} de {{ total_pasos }} - Completa todos los campos para continuar
+            </p>
+        </div>
+
+        <!-- ===== INDICADOR DE PASOS ===== -->
+        <div class="step-indicator">
+            {% for i in "12345"|make_list %}
+                {% with num=i|add:"0" %}
+                    <div class="step 
+                        {% if num < paso %}completed{% endif %}
+                        {% if num == paso %}active{% endif %}
+                    ">
+                        <span class="number">
+                            {% if num < paso %}
+                                <i class="fas fa-check"></i>
+                            {% else %}
+                                {{ num }}
+                            {% endif %}
+                        </span>
+                        <span>
+                            {% if num == 1 %}Datos Generales
+                            {% elif num == 2 %}Empresa
+                            {% elif num == 3 %}Infraestructura
+                            {% elif num == 4 %}Operación
+                            {% else %}Ambiental{% endif %}
+                        </span>
+                    </div>
+                    {% if not forloop.last %}
+                        <div class="connector {% if num < paso %}active{% endif %}"></div>
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <!-- ===== BARRA DE PROGRESO ===== -->
+        <div class="progress-bar">
+            <div class="fill" style="width: {{ progreso }}%;"></div>
+        </div>
+
+        <!-- ===== MOSTRAR ERRORES DEL FORMULARIO (SOLO UNA VEZ) ===== -->
+        {% if form.non_field_errors %}
+            <div class="bg-red-50 border border-red-300 rounded-lg p-4 mb-4">
+                <div class="flex items-start">
+                    <i class="fas fa-exclamation-circle text-red-500 mt-1 mr-3"></i>
+                    <div>
+                        <p class="font-bold text-red-700">Por favor corrige los siguientes errores:</p>
+                        {% for error in form.non_field_errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ===== FORMULARIO ===== -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">
+                {% if paso == 1 %}
+                    <i class="fas fa-building text-[#991547] mr-2"></i> Datos Generales del Proyecto
+                {% elif paso == 2 %}
+                    <i class="fas fa-user-tie text-[#991547] mr-2"></i> Información de la Empresa
+                {% elif paso == 3 %}
+                    <i class="fas fa-hard-hat text-[#991547] mr-2"></i> Infraestructura y Construcción
+                {% elif paso == 4 %}
+                    <i class="fas fa-users text-[#991547] mr-2"></i> Operación y Personal
+                {% else %}
+                    <i class="fas fa-leaf text-[#991547] mr-2"></i> Impacto Ambiental y Regulatorio
+                {% endif %}
+            </h2>
+            <p class="text-gray-500 text-sm mb-6">* Campos obligatorios</p>
+
+            <form method="POST" novalidate id="formularioEmprendedor">
+                {% csrf_token %}
+                
+                <div class="space-y-5">
+                    {% for field in form %}
+                        {% with field_name=field.name|lower %}
+                        <div class="field-wrapper field-{{ field_name }} 
+                                    {% if field_name in campos_dependientes %}field-dependiente{% endif %}"
+                            id="wrapper-{{ field_name }}">
+                            
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="text-red-500">*</span>
+                                {% endif %}
+                            </label>
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: RadioSelect (ya está bien) -->
+                            <!-- ============================================================ -->
+                            {% if field.field.widget.input_type == 'radio' %}
+                                <div class="form-radio space-y-2">
+                                    {{ field }}
+                                </div>
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: CheckboxSelectMultiple (ahora RadioSelect en forms.py) -->
+                            <!-- ============================================================ -->
+                            {% elif field.name == 'actividades_especificas' or field.name == 'tipo_anuncios' %}
+                                <div class="form-radio space-y-2">
+                                    {{ field }}
+                                </div>
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: Slider de porcentaje -->
+                            <!-- ============================================================ -->
+                            {% elif field.name == 'porcentaje_inversion_extranjera' %}
+                                <div class="slider-container flex items-center gap-4">
+                                    <input type="range" 
+                                        id="porcentaje_slider" 
+                                        min="0" 
+                                        max="100" 
+                                        step="1" 
+                                        value="{{ field.value|default:0 }}"
+                                        class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                    {{ field }}
+                                    <div class="slider-value text-lg font-bold text-[#991547] min-w-[60px] text-center" 
+                                        id="porcentaje_display">
+                                        {{ field.value|default:0 }}%
+                                    </div>
+                                </div>
+                                {% if field.help_text %}
+                                    <div class="field-help text-xs text-gray-500 mt-1">
+                                        <i class="fas fa-info-circle"></i>
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: Horarios específicos (JSON) -->
+                            <!-- ============================================================ -->
+                            {% elif field.name == 'horarios_especificos' %}
+                                <div id="horarios-especificos-container" class="horarios-container">
+                                    <!-- Se genera con JavaScript -->
+                                </div>
+                                {{ field }}
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: TimeInput (hora) -->
+                            <!-- ============================================================ -->
+                            {% elif field.field.widget.input_type == 'time' %}
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-clock text-gray-400"></i>
+                                    {{ field }}
+                                </div>
+                                {% if field.help_text %}
+                                    <div class="field-help text-xs text-gray-500 mt-1">
+                                        <i class="fas fa-info-circle"></i>
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+                            
+                            <!-- ============================================================ -->
+                            <!-- CAMPO: Otros (TextInput, Select, etc.) -->
+                            <!-- ============================================================ -->
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            
+                            <!-- ============================================================ -->
+                            <!-- ✅ ERRORES: SOLO UNA VEZ (aquí) -->
+                            <!-- ============================================================ -->
+                            {% if field.errors %}
+                                <div class="field-errors mt-2">
+                                    {% for error in field.errors %}
+                                        <p class="text-red-500 text-sm flex items-start gap-1">
+                                            <i class="fas fa-exclamation-circle mt-0.5"></i>
+                                            {{ error }}
+                                        </p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            {% if field.help_text and field.name not in 'porcentaje_inversion_extranjera' and field.name not in 'horarios_especificos' %}
+                                <div class="field-help text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-info-circle"></i>
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+
+                <!-- ===== BOTONES DE NAVEGACIÓN ===== -->
+                <div class="nav-buttons flex flex-wrap justify-between gap-3 mt-8 pt-6 border-t border-gray-200">
+                    {% if paso > 1 %}
+                        <a href="{% url 'ruta_emprendedor:formulario_paso' paso=paso|add:'-1' %}" 
+                        class="btn-nav secondary inline-flex items-center px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                            <i class="fas fa-arrow-left mr-2"></i> Anterior
+                        </a>
+                    {% else %}
+                        <div></div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn-nav primary inline-flex items-center px-6 py-3 bg-[#991547] text-white rounded-lg hover:bg-[#7a1039] transition">
+                        {% if paso == total_pasos %}
+                            <i class="fas fa-check mr-2"></i> Ver Resultados
+                        {% else %}
+                            Siguiente <i class="fas fa-arrow-right ml-2"></i>
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===== ¿NECESITAS AYUDA? ===== -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-500">
+                ¿Necesitas ayuda? 
+                <a href="#" class="text-[#991547] font-semibold hover:underline">
+                    Contacta a un asesor
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/formulario.js' %}"></script>
+<script>
+    // Script para el slider de porcentaje
+    document.addEventListener('DOMContentLoaded', function() {
+        const slider = document.getElementById('porcentaje_slider');
+        const display = document.getElementById('porcentaje_display');
+        const hiddenInput = document.querySelector('input[name="porcentaje_inversion_extranjera"]');
+        
+        if (slider && display && hiddenInput) {
+            slider.addEventListener('input', function() {
+                const value = this.value;
+                display.textContent = value + '%';
+                hiddenInput.value = value;
+            });
+        }
+    });
+</script>
+{% endblock %}

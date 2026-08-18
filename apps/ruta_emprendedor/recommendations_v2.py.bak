@@ -1,0 +1,387 @@
+"""
+Motor de recomendaciones versión 3.0 - FINAL
+SOLO asigna trámites OBLIGATORIOS basados en respuestas del formulario
+Los trámites opcionales NO se asignan automáticamente
+"""
+
+from django.db.models import Q
+from apps.tramites.models import Tramite
+import re
+
+
+class MotorRecomendacionesV2:
+    """
+    Motor de recomendación con reglas precisas según perfil del emprendedor
+    SOLO asigna trámites OBLIGATORIOS
+    """
+    
+    # Mapeo de municipios a prefijos de homoclave
+    PREFIJOS_MUNICIPIOS = {
+        'Balancán': 'BA',
+        'Cárdenas': 'CA',
+        'Centla': 'CE',
+        'Centro': 'CO',
+        'Comalcalco': 'CM',
+        'Cunduacán': 'CU',
+        'Emiliano Zapata': 'EZ',
+        'Huimanguillo': 'HU',
+        'Jalapa': 'JA',
+        'Jalpa de Méndez': 'JM',
+        'Jonuta': 'JO',
+        'Macuspana': 'MA',
+        'Nacajuca': 'NA',
+        'Paraíso': 'PA',
+        'Tacotalpa': 'TA',
+        'Teapa': 'TP',
+        'Tenosique': 'TQ',
+    }
+    
+    def __init__(self, formulario):
+        self.f = formulario
+        self.pesos = {}
+        self.razones = {}
+        self._cache = {}
+        
+        # Mapear respuestas del formulario
+        self._mapear_respuestas()
+
+    def _mapear_respuestas(self):
+        """Mapea todas las respuestas del formulario a variables locales"""
+        self.tiene_espacio = getattr(self.f, 'tiene_espacio_fisico', 'no') == 'si'
+        self.tiene_empleados = getattr(self.f, 'tiene_personal', 'no') == 'si'
+        self.num_empleados = getattr(self.f, 'num_empleados', 0) or 0
+        self.es_obra_nueva = getattr(self.f, 'es_obra_nueva', False)
+        self.es_remodelacion = getattr(self.f, 'es_remodelacion', False)
+        self.requiere_construccion = self.es_obra_nueva or self.es_remodelacion
+        self.genera_residuos = getattr(self.f, 'genera_residuos', 'no') == 'si'
+        self.genera_emisiones = getattr(self.f, 'genera_emisiones', 'no') == 'si'
+        self.venta_alcohol = getattr(self.f, 'venta_bebidas_alcoholicas', 'no') == 'si'
+        self.requiere_anuncios = getattr(self.f, 'requiere_anuncios', 'no') == 'si'
+        self.sector = self.f.sector or ''
+        self.giro = self.f.giro or ''
+        self.municipio = self.f.municipio or ''
+        self.tipo_operacion = getattr(self.f, 'tipo_operacion', '')
+        self.constitucion = getattr(self.f, 'constitucion', '')
+        self.tamano_empresa = getattr(self.f, 'tamano_empresa', '')
+        self.ya_operando = getattr(self.f, 'ya_operando', 'no') == 'si'
+        self.desequilibrio_ecologico = getattr(self.f, 'desequilibrio_ecologico', False)
+        self.afecta_transito = getattr(self.f, 'afecta_transito', False)
+        self.zona_federal = getattr(self.f, 'zona_federal', False)
+        self.zona_arqueologica = getattr(self.f, 'zona_arqueologica', False)
+        
+        # Determinar tipo de persona real
+        if self.tipo_operacion == 'empresa':
+            self.tipo_persona = 'moral'
+        elif self.tipo_operacion == 'persona':
+            self.tipo_persona = 'fisica'
+        else:
+            self.tipo_persona = 'fisica'  # Default
+        
+        self.prefijo = self.PREFIJOS_MUNICIPIOS.get(self.municipio, '')
+
+    def recomendar(self, limite=50):
+        """
+        Recomienda SOLO trámites OBLIGATORIOS basados en el perfil del emprendedor
+        """
+        
+        # ============================================================
+        # PASO 1: OBTENER TODOS LOS TRÁMITES OBLIGATORIOS
+        # ============================================================
+        tramites = Tramite.objects.filter(
+            activo=True,
+            es_obligatorio_general=True
+        )
+        
+        # ============================================================
+        # PASO 2: APLICAR FILTROS OBLIGATORIOS
+        # ============================================================
+        tramites = self._aplicar_filtros_obligatorios(tramites)
+        
+        # ============================================================
+        # PASO 3: ASIGNAR PESO A CADA TRÁMITE
+        # ============================================================
+        resultados = []
+        for tramite in tramites:
+            puntaje, razones = self._evaluar_tramite(tramite)
+            
+            # Solo incluir si el puntaje es > 0 (válido)
+            if puntaje > 0:
+                resultados.append({
+                    'tramite': tramite,
+                    'puntaje': puntaje,
+                    'razones': razones
+                })
+                self.pesos[tramite.id] = puntaje
+                self.razones[tramite.id] = razones
+        
+        # ============================================================
+        # PASO 4: ORDENAR Y LIMITAR
+        # ============================================================
+        resultados.sort(key=lambda x: x['puntaje'], reverse=True)
+        
+        for r in resultados[:limite]:
+            self.pesos[r['tramite'].id] = r['puntaje']
+            self.razones[r['tramite'].id] = r['razones']
+        
+        return [r['tramite'] for r in resultados[:limite]]
+
+    def _aplicar_filtros_obligatorios(self, tramites):
+        """
+        Aplica filtros OBLIGATORIOS que deben cumplirse SÍ o SÍ
+        """
+        
+        # ============================================================
+        # 1. FILTRO TERRITORIAL
+        # ============================================================
+        if self.municipio:
+            q_jurisdiccion = Q(nivel_gobierno__iexact='federal') | Q(nivel_gobierno__iexact='estatal')
+            q_jurisdiccion |= Q(nivel_gobierno__iexact='municipal', municipio__icontains=self.municipio)
+            tramites = tramites.filter(q_jurisdiccion)
+        else:
+            tramites = tramites.filter(
+                Q(nivel_gobierno__iexact='federal') | 
+                Q(nivel_gobierno__iexact='estatal')
+            )
+        
+        # ============================================================
+        # 2. FILTRO POR TAMAÑO DE EMPRESA
+        # ============================================================
+        if self.tamano_empresa:
+            tramites = tramites.filter(
+                Q(tamano_empresa='cualquier') | 
+                Q(tamano_empresa=self.tamano_empresa)
+            )
+        
+        # ============================================================
+        # 3. FILTRO POR TIPO DE PERSONA (ESTRICTO)
+        # ============================================================
+        if self.tipo_persona == 'fisica':
+            # Solo trámites que aplican para Persona Física
+            tramites = tramites.filter(
+                Q(tipo_persona='ambos') | 
+                Q(tipo_persona='fisica') |
+                Q(tipo_persona='')
+            )
+            # Excluir explícitamente trámites de Persona Moral
+            tramites = tramites.exclude(
+                Q(tipo_persona='moral') |
+                Q(nombre__icontains='persona moral') |
+                Q(homoclave__icontains='MORAL')
+            )
+        else:  # moral
+            # Solo trámites que aplican para Persona Moral
+            tramites = tramites.filter(
+                Q(tipo_persona='ambos') | 
+                Q(tipo_persona='moral') |
+                Q(tipo_persona='')
+            )
+            # Excluir explícitamente trámites de Persona Física
+            tramites = tramites.exclude(
+                Q(tipo_persona='fisica') |
+                Q(nombre__icontains='persona física') |
+                Q(homoclave__icontains='FISICA')
+            )
+        
+        # ============================================================
+        # 4. FILTRO POR ETAPA DEL NEGOCIO
+        # ============================================================
+        etapa_actual = self._get_etapa_actual()
+        if etapa_actual != 'cualquier':
+            tramites = tramites.filter(
+                Q(etapa_empresa='cualquier') | 
+                Q(etapa_empresa=etapa_actual)
+            )
+        
+        # ============================================================
+        # 5. FILTRO POR ESPACIO FÍSICO (EXCLUIR MUNICIPALES SI NO HAY ESPACIO)
+        # ============================================================
+        if not self.tiene_espacio:
+            tramites = tramites.exclude(
+                Q(nivel_gobierno='municipal')
+            )
+        
+        # ============================================================
+        # 6. FILTRO POR EMPLEADOS (SOLO IMSS/INFONAVIT SI TIENE EMPLEADOS)
+        # ============================================================
+        if not self.tiene_empleados or self.num_empleados == 0:
+            tramites = tramites.exclude(
+                Q(nombre__icontains='imss') |
+                Q(nombre__icontains='infonavit') |
+                Q(nombre__icontains='alta patronal') |
+                Q(nombre__icontains='registro patronal') |
+                Q(nombre__icontains='fonacot')
+            )
+        
+        # ============================================================
+        # 7. FILTRO POR SECTOR (EXCLUIR TRÁMITES QUE NO CORRESPONDEN)
+        # ============================================================
+        # Si NO es turismo, excluir RNT
+        if self.sector != 'turismo':
+            tramites = tramites.exclude(
+                Q(nombre__icontains='registro nacional de turismo') |
+                Q(nombre__icontains='rnt')
+            )
+        
+        # Si NO es construcción y NO requiere obra nueva, excluir construcción
+        if self.sector != 'construccion' and not self.requiere_construccion:
+            tramites = tramites.exclude(
+                Q(tipo_tramite='construccion') |
+                Q(nombre__icontains='construcción') |
+                Q(nombre__icontains='construccion') |
+                Q(nombre__icontains='obra') |
+                Q(nombre__icontains='permiso de construcción') |
+                Q(nombre__icontains='licencia de construcción')
+            )
+        
+        # ============================================================
+        # 8. FILTRO POR VENTA DE ALCOHOL
+        # ============================================================
+        if not self.venta_alcohol:
+            tramites = tramites.exclude(
+                Q(nombre__icontains='alcohol') |
+                Q(nombre__icontains='bebidas alcohólicas') |
+                Q(homoclave__startswith='ALC-')
+            )
+        
+        # ============================================================
+        # 9. FILTRO POR RESIDUOS Y EMISIONES (AMBIENTALES)
+        # ============================================================
+        if not self.genera_residuos and not self.genera_emisiones and not self.desequilibrio_ecologico:
+            tramites = tramites.exclude(
+                Q(nombre__icontains='residuos') |
+                Q(nombre__icontains='desechos') |
+                Q(nombre__icontains='emisiones') |
+                Q(nombre__icontains='atmósfera') |
+                Q(nombre__icontains='impacto ambiental') |
+                Q(nombre__icontains='riesgo ambiental')
+            )
+        
+        # ============================================================
+        # 10. FILTRO POR ANUNCIOS
+        # ============================================================
+        if not self.requiere_anuncios:
+            tramites = tramites.exclude(
+                Q(nombre__icontains='anuncios') |
+                Q(nombre__icontains='publicidad') |
+                Q(nombre__icontains='rótulos')
+            )
+        
+        # ============================================================
+        # 11. EXCLUIR ASESORÍAS (NO SON TRÁMITES OBLIGATORIOS)
+        # ============================================================
+        tramites = tramites.exclude(
+            Q(tipo_tramite='asesoria') |
+            Q(nombre__icontains='asesoría') |
+            Q(nombre__icontains='asesoria')
+        )
+        
+        # ============================================================
+        # 12. EXCLUIR CONSULTAS, QUEJAS Y DENUNCIAS
+        # ============================================================
+        tramites = tramites.exclude(
+            Q(tipo_tramite='consulta') |
+            Q(tipo_tramite='queja') |
+            Q(tipo_tramite='denuncia')
+        )
+        
+        # ============================================================
+        # 13. FILTRO POR CONTRATISTAS (SOLO SI APLICA)
+        # ============================================================
+        if 'contratista' not in self.giro.lower() and self.sector != 'construccion':
+            tramites = tramites.exclude(
+                Q(nombre__icontains='registro único de contratistas') |
+                Q(nombre__icontains='ruc')
+            )
+        
+        return tramites
+
+    def _evaluar_tramite(self, tramite):
+        """
+        Evalúa un trámite y calcula su puntaje de relevancia
+        Si es obligatorio, peso 100
+        """
+        
+        razones = ['Trámite obligatorio para tu negocio']
+        
+        # ============================================================
+        # TRÁMITES FEDERALES OBLIGATORIOS (PESO 100)
+        # ============================================================
+        if tramite.nivel_gobierno == 'federal':
+            return 100, razones
+        
+        # ============================================================
+        # TRÁMITES ESTATALES OBLIGATORIOS (PESO 100)
+        # ============================================================
+        if tramite.nivel_gobierno == 'estatal':
+            return 100, razones
+        
+        # ============================================================
+        # TRÁMITES MUNICIPALES (PESO 95 SI TIENE ESPACIO)
+        # ============================================================
+        if tramite.nivel_gobierno == 'municipal':
+            if self.tiene_espacio:
+                return 95, ['Trámite obligatorio para tu municipio']
+            else:
+                return 0, []  # No se asigna si no tiene espacio
+        
+        # ============================================================
+        # POR DEFECTO: SI ES OBLIGATORIO, PESO 100
+        # ============================================================
+        if tramite.es_obligatorio_general:
+            return 100, razones
+        
+        return 0, []
+
+    def _get_etapa_actual(self):
+        """Determina la etapa actual del negocio"""
+        etapa_map = {
+            'me_quiero_constituir': 'constitucion',
+            'ya_constituida': 'operacion',
+            'ya_constituido': 'operacion',
+            'me_quiero_constituir': 'constitucion',
+        }
+        return etapa_map.get(self.constitucion, 'cualquier')
+    
+    def get_peso(self, tramite_id):
+        return self.pesos.get(tramite_id, 0)
+    
+    def get_razones(self, tramite_id):
+        return self.razones.get(tramite_id, [])
+    
+    def get_recomendaciones_con_detalle(self, limite=50):
+        tramites = self.recomendar(limite)
+        resultado = []
+        for t in tramites:
+            resultado.append({
+                'tramite': t,
+                'peso': self.get_peso(t.id),
+                'razones': self.get_razones(t.id),
+                'prioridad': self._calcular_prioridad(self.get_peso(t.id)),
+            })
+        return resultado
+    
+    def _calcular_prioridad(self, peso):
+        if peso >= 70:
+            return 1
+        elif peso >= 40:
+            return 2
+        else:
+            return 3
+    
+    def get_recomendaciones_por_nivel(self, limite=50):
+        tramites = self.recomendar(limite)
+        resultado = {
+            'federal': [],
+            'estatal': [],
+            'municipal': []
+        }
+        for t in tramites:
+            nivel = t.nivel_gobierno.lower()
+            if nivel in resultado:
+                resultado[nivel].append({
+                    'tramite': t,
+                    'peso': self.get_peso(t.id),
+                    'razones': self.get_razones(t.id),
+                    'prioridad': self._calcular_prioridad(self.get_peso(t.id)),
+                })
+        return resultado

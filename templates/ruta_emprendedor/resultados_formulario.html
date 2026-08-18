@@ -1,0 +1,715 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resultados - Ruta de Trámites{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resultado-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #991547;
+        cursor: pointer;
+    }
+    .resultado-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        border-left-color: #D4A555;
+    }
+    .resultado-card.prioridad-alta {
+        border-left-color: #dc2626;
+        background: #fef2f2;
+    }
+    .resultado-card.prioridad-media {
+        border-left-color: #f59e0b;
+        background: #fffbeb;
+    }
+    .resultado-card.prioridad-baja {
+        border-left-color: #6b7280;
+        background: #f9fafb;
+    }
+    .badge-federal {
+        background: #dbeafe;
+        color: #1a56db;
+    }
+    .badge-estatal {
+        background: #d1fae5;
+        color: #059669;
+    }
+    .badge-municipal {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .badge-prioridad-alta {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    .badge-prioridad-media {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .badge-prioridad-baja {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+    .filter-btn {
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s ease;
+        background: white;
+        color: #374151;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .filter-btn:hover {
+        border-color: #991547;
+        background: #fdf2f5;
+        text-decoration: none;
+        color: #991547;
+    }
+    .filter-btn.active {
+        background: #991547;
+        color: white;
+        border-color: #991547;
+    }
+    .filter-btn.active:hover {
+        color: white;
+    }
+    .filter-btn .count {
+        background: rgba(255,255,255,0.2);
+        padding: 0.1rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        margin-left: 0.3rem;
+    }
+    .filter-btn.active .count {
+        background: rgba(255,255,255,0.3);
+    }
+    .pagination .page-link {
+        color: #991547;
+        border: 1px solid #e5e7eb;
+        padding: 0.5rem 1rem;
+        margin: 0 0.2rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .pagination .page-link:hover {
+        background: #991547;
+        color: white;
+        border-color: #991547;
+        text-decoration: none;
+    }
+    .pagination .page-item.active .page-link {
+        background: #991547;
+        color: white;
+        border-color: #991547;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #9ca3af;
+        cursor: not-allowed;
+    }
+    .peso-badge {
+        background: #fdf2f5;
+        color: #991547;
+        padding: 0.2rem 0.8rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    .razones-text {
+        font-size: 0.75rem;
+        color: #6b7280;
+        background: #f8fafc;
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 0.2rem;
+    }
+    .razones-text i {
+        color: #991547;
+        margin-right: 0.3rem;
+    }
+    .btn-nav {
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .btn-nav:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        text-decoration: none;
+    }
+    .btn-nav.primary {
+        background: #991547;
+        color: white;
+    }
+    .btn-nav.primary:hover {
+        background: #771139;
+        color: white;
+    }
+    .btn-nav.secondary {
+        background: #f3f4f6;
+        color: #374151;
+    }
+    .btn-nav.secondary:hover {
+        background: #e5e7eb;
+        color: #1a1a1a;
+    }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* ===== MODAL DE DETALLE ===== */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        animation: fadeIn 0.3s ease;
+    }
+    .modal-overlay.active {
+        display: flex;
+    }
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        max-width: 650px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 2rem;
+        animation: slideUp 0.3s ease;
+        position: relative;
+    }
+    .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: #f3f4f6;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6b7280;
+    }
+    .modal-close:hover {
+        background: #991547;
+        color: white;
+        transform: rotate(90deg);
+    }
+    .modal-content .modal-titulo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        padding-right: 3rem;
+    }
+    .modal-content .modal-dependencia {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .modal-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+    .modal-info-item {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 0.8rem 1rem;
+        border: 1px solid #e5e7eb;
+    }
+    .modal-info-item .label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .modal-info-item .value {
+        font-size: 0.95rem;
+        color: #1f2937;
+        margin-top: 0.2rem;
+        word-break: break-word;
+    }
+    .modal-info-item.full-width {
+        grid-column: 1 / -1;
+    }
+    .modal-footer {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+    .modal-footer i {
+        color: #991547;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+        .filter-buttons {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        .filter-btn {
+            padding: 0.3rem 1rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .modal-content {
+            padding: 1.5rem;
+        }
+        .modal-info-grid {
+            grid-template-columns: 1fr;
+        }
+        .grid-cols-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        .botones-accion {
+            flex-direction: column;
+            align-items: center;
+        }
+        .botones-accion .btn-nav {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="container mx-auto px-4 py-6 max-w-5xl pt-20 md:pt-24 lg:pt-28">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <img src="{% static 'images/tabasco/escudo-tabasco.svg' %}" alt="Tabasco" class="h-12 w-auto" onerror="this.style.display='none'">
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-[#991547]">
+                <i class="fas fa-check-circle mr-3"></i>
+                ¡Formulario Completado!
+            </h1>
+            <p class="text-gray-600 text-sm mt-2">
+                Basado en tu proyecto en <strong>{{ formulario.municipio }}</strong>, estos son los trámites recomendados para tu negocio en Tabasco.
+            </p>
+        </div>
+
+        <!-- ===== ESTADÍSTICAS ===== -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-[#991547]">
+                <div class="text-2xl font-bold text-[#991547]">{{ total_tramites }}</div>
+                <div class="text-sm text-gray-500">Trámites recomendados</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-blue-500">
+                <div class="text-2xl font-bold text-blue-500">{{ total_federales }}</div>
+                <div class="text-sm text-gray-500">Federales</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-emerald-500">
+                <div class="text-2xl font-bold text-emerald-500">{{ total_estatales }}</div>
+                <div class="text-sm text-gray-500">Estatales</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md p-4 text-center border-t-4 border-amber-500">
+                <div class="text-2xl font-bold text-amber-500">{{ total_municipales }}</div>
+                <div class="text-sm text-gray-500">Municipales</div>
+            </div>
+        </div>
+
+        <!-- ===== RESUMEN DEL PROYECTO ===== -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="font-bold text-gray-800 mb-3">
+                <i class="fas fa-clipboard-list text-[#991547] mr-2"></i>
+                📋 Resumen del Proyecto
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                    <span class="text-gray-500">Nombre del proyecto:</span>
+                    <p class="font-semibold">{{ formulario.nombre_proyecto }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Municipio:</span>
+                    <p class="font-semibold">{{ formulario.municipio }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Sector:</span>
+                    <p class="font-semibold">{{ formulario.sector|default:"No especificado" }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Giro:</span>
+                    <p class="font-semibold">{{ formulario.giro|default:"No especificado" }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Tipo de persona:</span>
+                    <p class="font-semibold">{{ formulario.tipo_operacion|default:"No especificado" }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Tamaño de empresa:</span>
+                    <p class="font-semibold">{{ formulario.tamano_empresa|default:"No especificado" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FILTROS POR NIVEL ===== -->
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+            <span class="text-sm font-semibold text-gray-600">Filtrar por nivel:</span>
+            <div class="filter-buttons flex gap-2 flex-wrap">
+                <a href="?nivel=todos&page=1" class="filter-btn {% if nivel_filter == 'todos' %}active{% endif %}">
+                    Todos <span class="count">{{ total_tramites }}</span>
+                </a>
+                <a href="?nivel=federal&page=1" class="filter-btn {% if nivel_filter == 'federal' %}active{% endif %}">
+                    <i class="fas fa-flag-usa mr-1"></i> Federal <span class="count">{{ total_federales }}</span>
+                </a>
+                <a href="?nivel=estatal&page=1" class="filter-btn {% if nivel_filter == 'estatal' %}active{% endif %}">
+                    <i class="fas fa-building mr-1"></i> Estatal <span class="count">{{ total_estatales }}</span>
+                </a>
+                <a href="?nivel=municipal&page=1" class="filter-btn {% if nivel_filter == 'municipal' %}active{% endif %}">
+                    <i class="fas fa-city mr-1"></i> Municipal <span class="count">{{ total_municipales }}</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ===== LISTA DE TRÁMITES ===== -->
+        {% if recomendaciones_page %}
+            <div class="space-y-3">
+                {% for item in recomendaciones_page %}
+                    {% with t=item.tramite %}
+                    {% with peso=item.peso razones=item.razones prioridad=item.prioridad %}
+                    <div class="resultado-card bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition prioridad-{% if prioridad == 1 %}alta{% elif prioridad == 2 %}media{% else %}baja{% endif %}" onclick="abrirDetalle({{ t.id }})">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full 
+                                        {% if t.nivel_gobierno == 'federal' %}badge-federal
+                                        {% elif t.nivel_gobierno == 'estatal' %}badge-estatal
+                                        {% else %}badge-municipal{% endif %}">
+                                        {{ t.nivel_gobierno|capfirst }}
+                                    </span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full badge-prioridad-{% if prioridad == 1 %}alta{% elif prioridad == 2 %}media{% else %}baja{% endif %}">
+                                        {% if prioridad == 1 %}
+                                            <i class="fas fa-exclamation-circle mr-1"></i> Alta prioridad
+                                        {% elif prioridad == 2 %}
+                                            <i class="fas fa-clock mr-1"></i> Media prioridad
+                                        {% else %}
+                                            <i class="fas fa-chevron-right mr-1"></i> Baja prioridad
+                                        {% endif %}
+                                    </span>
+                                    {% if t.municipio %}
+                                        <span class="text-xs text-gray-500">
+                                            <i class="fas fa-map-marker-alt mr-1"></i>
+                                            {{ t.municipio }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <h4 class="font-semibold text-gray-800 mt-1 hover:text-[#991547] transition">
+                                    {{ t.nombre }}
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1 line-clamp-2">
+                                    <i class="fas fa-building mr-1"></i> {{ t.dependencia }}
+                                </p>
+                                <!-- ===== RAZONES DE ASIGNACIÓN ===== -->
+                                {% if razones %}
+                                    <div class="razones-text mt-1">
+                                        <i class="fas fa-lightbulb"></i>
+                                        {{ razones|slice:":2"|join:" • " }}
+                                        {% if razones|length > 2 %}
+                                            <span class="text-[#991547] font-medium"> +{{ razones|length|add:"-2" }} más</span>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <span class="peso-badge">
+                                    {{ peso|floatformat:0 }} pts
+                                </span>
+                                <button class="text-[#991547] hover:text-[#771139] text-sm font-semibold bg-transparent border-none cursor-pointer" 
+                                        onclick="event.stopPropagation(); abrirDetalle({{ t.id }})">
+                                    <i class="fas fa-info-circle"></i> Detalle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endwith %}
+                {% endfor %}
+            </div>
+
+            <!-- ===== PAGINACIÓN ===== -->
+            {% if recomendaciones_page.paginator.num_pages > 1 %}
+            <nav class="mt-8 flex justify-center">
+                <ul class="pagination flex flex-wrap gap-1">
+                    {% if recomendaciones_page.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?nivel={{ nivel_filter }}&page={{ recomendaciones_page.previous_page_number }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                        </li>
+                    {% endif %}
+
+                    {% for num in recomendaciones_page.paginator.page_range %}
+                        {% if num == recomendaciones_page.number %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > recomendaciones_page.number|add:'-3' and num < recomendaciones_page.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?nivel={{ nivel_filter }}&page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if recomendaciones_page.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?nivel={{ nivel_filter }}&page={{ recomendaciones_page.next_page_number }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            <!-- ===== INFORMACIÓN DE PAGINACIÓN ===== -->
+            <div class="text-center text-sm text-gray-500 mt-4">
+                Mostrando {{ recomendaciones_page.start_index }} - {{ recomendaciones_page.end_index }} de {{ recomendaciones_page.paginator.count }} trámites
+            </div>
+
+        {% else %}
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-8 text-center">
+                <i class="fas fa-search text-yellow-500 text-4xl mb-3"></i>
+                <h3 class="text-xl font-semibold text-gray-700">No se encontraron trámites</h3>
+                <p class="text-gray-500 mt-2">No hay trámites que coincidan con los filtros seleccionados.</p>
+            </div>
+        {% endif %}
+
+        <!-- ===== BOTONES DE ACCIÓN ===== -->
+        <div class="mt-10 text-center">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 max-w-2xl mx-auto">
+                <p class="text-sm text-blue-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>¡Ya casi terminas!</strong> Revisa los trámites recomendados. 
+                    Cuando estés listo, presiona <strong>"Finalizar preselección"</strong> 
+                    para continuar con tu ruta de emprendedor.
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4 mt-4 botones-accion">
+            <a href="{% url 'ruta_emprendedor:dashboard' %}" 
+            class="btn-nav primary inline-flex items-center px-8 py-3 bg-[#991547] text-white rounded-full hover:bg-[#771139] transition shadow-lg hover:shadow-xl text-lg font-semibold">
+                <i class="fas fa-check-circle mr-2"></i> Finalizar preselección y continuar
+            </a>
+            <a href="{% url 'ruta_emprendedor:formulario_emprendedor' %}" 
+            class="btn-nav secondary inline-flex items-center px-6 py-3 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition">
+                <i class="fas fa-edit mr-2"></i> Modificar respuestas
+            </a>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ===== MODAL DE DETALLE ===== -->
+<div class="modal-overlay" id="modalDetalle" onclick="if(event.target===this) cerrarDetalle()">
+    <div class="modal-content">
+        <button class="modal-close" onclick="cerrarDetalle()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div id="modalBody">
+            <div class="text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-[#991547]"></i>
+                <p class="text-gray-500 mt-2">Cargando información...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ============================================================
+// FUNCIÓN PARA ABRIR MODAL DE DETALLE
+// ============================================================
+function abrirDetalle(tramiteId) {
+    const modal = document.getElementById('modalDetalle');
+    const modalBody = document.getElementById('modalBody');
+    
+    modalBody.innerHTML = `
+        <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-[#991547]"></i>
+            <p class="text-gray-500 mt-2">Cargando información...</p>
+        </div>
+    `;
+    
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    
+    fetch(`/ruta-emprendedor/api/tramite/${tramiteId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                mostrarDetalle(data.tramite);
+            } else {
+                modalBody.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-exclamation-triangle text-3xl text-red-500"></i>
+                        <p class="text-gray-600 mt-2">${data.error || 'Error al cargar la información'}</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            modalBody.innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-500"></i>
+                    <p class="text-gray-600 mt-2">Error de conexión</p>
+                </div>
+            `;
+        });
+}
+
+// ============================================================
+// FUNCIÓN PARA MOSTRAR DETALLE
+// ============================================================
+function mostrarDetalle(tramite) {
+    const modalBody = document.getElementById('modalBody');
+    
+    const nivel = tramite.nivel_gobierno || 'estatal';
+    const estado = tramite.estado || 'pendiente';
+    
+    const nivelColors = {
+        'federal': 'badge-federal',
+        'estatal': 'badge-estatal',
+        'municipal': 'badge-municipal'
+    };
+    
+    const estadoLabels = {
+        'completado': 'Completado',
+        'en_proceso': 'En proceso',
+        'pendiente': 'Pendiente'
+    };
+    
+    const estadoColors = {
+        'completado': 'estado-completado',
+        'en_proceso': 'estado-iniciado',
+        'pendiente': 'estado-pendiente'
+    };
+    
+    let direccionLegible = tramite.direccion || '';
+    if (direccionLegible && direccionLegible.includes('%')) {
+        try {
+            direccionLegible = decodeURIComponent(direccionLegible);
+            direccionLegible = direccionLegible.replace(/\+/g, ' ');
+        } catch(e) {}
+    }
+    
+    modalBody.innerHTML = `
+        <div class="modal-titulo">${tramite.nombre}</div>
+        <div class="modal-dependencia">
+            <span class="nivel-badge ${nivelColors[nivel] || 'nivel-estatal'} mr-2">${nivel.charAt(0).toUpperCase() + nivel.slice(1)}</span>
+            <i class="fas fa-building mr-1"></i> ${tramite.dependencia}
+            <span class="estado-badge ${estadoColors[estado] || 'estado-pendiente'} ml-2">${estadoLabels[estado] || 'Pendiente'}</span>
+        </div>
+        
+        <div class="modal-info-grid">
+            <div class="modal-info-item">
+                <div class="label">📌 Nivel de gobierno</div>
+                <div class="value">${nivel.charAt(0).toUpperCase() + nivel.slice(1)}</div>
+            </div>
+            <div class="modal-info-item">
+                <div class="label">📋 Estado</div>
+                <div class="value">${estadoLabels[estado] || 'Pendiente'}</div>
+            </div>
+            ${tramite.municipio ? `
+            <div class="modal-info-item">
+                <div class="label">📍 Municipio</div>
+                <div class="value">${tramite.municipio}</div>
+            </div>
+            ` : `
+            <div class="modal-info-item">
+                <div class="label">📍 Municipio</div>
+                <div class="value">No aplica</div>
+            </div>
+            `}
+            ${tramite.descripcion_ciudadana ? `
+            <div class="modal-info-item full-width">
+                <div class="label">📄 Descripción</div>
+                <div class="value">${tramite.descripcion_ciudadana}</div>
+            </div>
+            ` : ''}
+            ${direccionLegible ? `
+            <div class="modal-info-item full-width">
+                <div class="label">📍 Dirección</div>
+                <div class="value">${direccionLegible}</div>
+            </div>
+            ` : ''}
+        </div>
+        
+        <div class="modal-footer">
+            <i class="fas fa-info-circle mr-1"></i>
+            Información del trámite. Puedes gestionar tus trámites desde tu <strong>Expediente</strong>.
+        </div>
+    `;
+}
+
+// ============================================================
+// FUNCIÓN PARA CERRAR MODAL
+// ============================================================
+function cerrarDetalle() {
+    document.getElementById('modalDetalle').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// ============================================================
+// CERRAR MODAL CON ESCAPE
+// ============================================================
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        cerrarDetalle();
+    }
+});
+</script>
+{% endblock %}

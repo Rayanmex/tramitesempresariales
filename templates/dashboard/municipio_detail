@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ nombre_municipio }} - Ventanilla Digital Tabasco{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-16">
+    <div class="text-center">
+        <i class="fas fa-city text-6xl text-purple-600 mb-4"></i>
+        <h1 class="text-4xl font-bold mb-4">{{ nombre_municipio }}</h1>
+        
+        {% if municipio %}
+        <div class="bg-white rounded-lg shadow-lg p-8 max-w-2xl mx-auto">
+            <p class="text-gray-600">Información detallada del municipio</p>
+            <p><strong>Cabecera:</strong> {{ municipio.cabecera_municipal }}</p>
+            <p><strong>Población:</strong> {{ municipio.poblacion }}</p>
+            <p><strong>Empresas:</strong> {{ municipio.numero_empresas }}</p>
+            {% if municipio.tiene_incentivos_fiscales %}
+            <div class="bg-yellow-100 p-4 rounded-lg mt-4">
+                <i class="fas fa-tag"></i> Incentivos fiscales disponibles
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-yellow-100 rounded-lg p-8 max-w-2xl mx-auto">
+            <i class="fas fa-tools text-4xl text-yellow-600 mb-4"></i>
+            <p class="text-gray-700">{{ mensaje }}</p>
+            <p class="text-sm text-gray-500 mt-4">Próximamente más información</p>
+        </div>
+        {% endif %}
+        
+        <div class="mt-8">
+            <a href="{% url 'info_general:dashboard' %}" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Ventanilla Digital{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <h1 class="text-3xl font-bold text-[#991547] mb-8">
+        <i class="fas fa-chart-pie mr-3"></i> Dashboard del Estado
+    </h1>
+    
+    <!-- Tarjetas de resumen -->
+    <div class="grid md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#991547]">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Trámites totales</p>
+                    <p class="text-3xl font-bold text-[#991547]">1,234</p>
+                </div>
+                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-file-alt text-[#991547] text-xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Municipios activos</p>
+                    <p class="text-3xl font-bold text-green-600">17</p>
+                </div>
+                <div class="w-12 h-12 bg-green-500/10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-city text-green-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Empresas registradas</p>
+                    <p class="text-3xl font-bold text-yellow-600">5,678</p>
+                </div>
+                <div class="w-12 h-12 bg-yellow-500/10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-building text-yellow-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Inversión (MXN)</p>
+                    <p class="text-3xl font-bold text-blue-600">$12.5B</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-500/10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-money-bill-wave text-blue-500 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gráficas y tablas -->
+    <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold mb-4">Trámites por municipio</h3>
+            <div class="space-y-3">
+                <div class="flex items-center">
+                    <span class="w-24 text-sm font-medium">Centro</span>
+                    <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-[#991547] rounded-full" style="width:85%"></div>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-600">85</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="w-24 text-sm font-medium">Cárdenas</span>
+                    <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-purple-600 rounded-full" style="width:70%"></div>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-600">70</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="w-24 text-sm font-medium">Comalcalco</span>
+                    <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-yellow-500 rounded-full" style="width:55%"></div>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-600">55</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold mb-4">Sectores más solicitados</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center border-b border-gray-100 py-2">
+                    <span>Industrial</span>
+                    <span class="font-bold text-[#991547]">32%</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-100 py-2">
+                    <span>Comercial</span>
+                    <span class="font-bold text-[#991547]">28%</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-100 py-2">
+                    <span>Servicios</span>
+                    <span class="font-bold text-[#991547]">20%</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span>Turismo</span>
+                    <span class="font-bold text-[#991547]">15%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

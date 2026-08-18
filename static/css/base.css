@@ -1,0 +1,499 @@
+/* ============================================
+   VARIABLES INSTITUCIONALES
+   Basado en el Manual de Identidad 2024-2030
+   ============================================ */
+
+:root {
+    /* Colores primarios - Pantone */
+    --color-primario: #991547;
+    --color-secundario: #771139;
+    --color-oro: #C49955;
+    --color-oro-claro: #DDC9A3;
+    --color-negro: #3c3c3b;
+    --color-gris: #706f6f;
+    --color-blanco: #ffffff;
+    
+    /* Gradientes - IZQUIERDA a DERECHA */
+    --gradiente-primario: linear-gradient(90deg, #C49955 0%, #991547 100%);
+    --gradiente-secundario: linear-gradient(90deg, #991547 0%, #771139 100%);
+    --gradiente-oro: linear-gradient(90deg, #DDC9A3 0%, #C49955 100%);
+    
+    /* ===== TEXTURAS ===== */
+    /* Fondos principales para secciones */
+    --fondo-cajas: url('/static/images/texturas/fondo cajas.jpg');
+    --fondo-cajas-rojo: url('/static/images/texturas/fondo cajas rojo.jpg');
+    
+    /* Texturas decorativas rojas */
+    --textura-rojo-1: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo ROJO 1.png');
+    --textura-rojo-claro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo ROJO CLARO.png');
+    --textura-rojo-obscuro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo ROJO 2 OBSCURO.png');
+    --textura-rojo-mas-obscuro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo ROJO 3 MAS OBSCURO.png');
+    
+    /* Texturas decorativas doradas */
+    --textura-dorado-super-claro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo DORADO SUPER CLARO.png');
+    --textura-dorado-claro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo 1 DORADO CLARO.png');
+    --textura-dorado-medio: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo 1 DORADO MEDIO.png');
+    --textura-dorado-obscuro: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo 1 DORADO OBSCURO.png');
+    
+    /* Tipografía */
+    --font-principal: 'Montserrat', sans-serif;
+}
+
+/* ============================================
+   RESET Y BASE
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-principal);
+    color: var(--color-negro);
+    background-color: #f8f7f5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-principal);
+    font-weight: 700;
+}
+
+/* ============================================
+   FONDOS DE SECCIONES CON IMAGEN DE FONDO
+   ============================================ */
+
+/* Fondo con textura de cajas (dorado/blanco) - para secciones */
+.bg-seccion-cajas {
+    background-image: var(--fondo-cajas);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+.bg-seccion-cajas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.88);
+    z-index: 1;
+}
+
+.bg-seccion-cajas > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Fondo con textura de cajas rojo - para secciones con acento rojo */
+.bg-seccion-cajas-rojo {
+    background-image: var(--fondo-cajas-rojo);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+.bg-seccion-cajas-rojo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.88);
+    z-index: 1;
+}
+
+.bg-seccion-cajas-rojo > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ============================================
+   FONDOS ROJOS CON TEXTURA DECORATIVA
+   ============================================ */
+
+.bg-rojo-textura {
+    background-color: #991547;
+    background-image: var(--textura-rojo-1);
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: overlay;
+    position: relative;
+}
+
+.bg-rojo-textura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.75);
+    z-index: 1;
+}
+
+.bg-rojo-textura > * {
+    position: relative;
+    z-index: 2;
+}
+
+.bg-rojo-obscuro-textura {
+    background-color: #771139;
+    background-image: var(--textura-rojo-obscuro);
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: overlay;
+    position: relative;
+}
+
+.bg-rojo-obscuro-textura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(119, 17, 57, 0.7);
+    z-index: 1;
+}
+
+.bg-rojo-obscuro-textura > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ============================================
+   CAJAS / TARJETAS CON FONDO DE TEXTURA
+   ============================================ */
+
+.card-textura {
+    background-image: var(--fondo-cajas);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.card-textura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: inherit;
+    z-index: 1;
+}
+
+.card-textura > * {
+    position: relative;
+    z-index: 2;
+}
+
+.card-textura-rojo {
+    background-image: var(--fondo-cajas-rojo);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.card-textura-rojo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.15);
+    border-radius: inherit;
+    z-index: 1;
+}
+
+.card-textura-rojo > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ============================================
+   BOTONES INSTITUCIONALES
+   ============================================ */
+
+.btn-primario {
+    background: var(--gradiente-secundario);
+    color: white;
+    padding: 12px 32px;
+    border-radius: 9999px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(153, 21, 71, 0.15);
+}
+
+.btn-primario:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(153, 21, 71, 0.25);
+}
+
+.btn-oro {
+    background: var(--gradiente-oro);
+    color: var(--color-primario);
+    padding: 12px 32px;
+    border-radius: 9999px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-oro:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(196, 153, 85, 0.3);
+}
+
+/* ============================================
+   UTILITARIOS DE OPACIDAD
+   ============================================ */
+
+.bg-white-90 {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+}
+
+.bg-white-85 {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+.bg-white-80 {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+.bg-rojo-90 {
+    background: rgba(153, 21, 71, 0.9);
+    backdrop-filter: blur(4px);
+}
+
+/* ============================================
+   ANIMACIONES
+   ============================================ */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-up {
+    animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gradiente-fondo);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gradiente-secundario);
+}
+
+
+
+/* ============================================
+   INDICADORES CLAVE - TEXTURA MÁS INTENSA
+   ============================================ */
+
+.indicadores-rojo-textura {
+    background-image: url('/static/images/texturas/rextangulo rojo.png');
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: normal;
+    position: relative;
+}
+
+/* Overlay rojo con opacidad ALTA para que la textura se vea más intensa */
+.indicadores-rojo-textura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(165, 40, 88, 0.459);  /* 70% - textura más intensa */
+    z-index: 1;
+}
+
+.indicadores-rojo-textura > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Sombra para mejorar legibilidad del texto */
+.drop-shadow {
+    text-shadow: none;
+}
+
+.drop-shadow-lg {
+    text-shadow: none;
+}
+
+/* ============================================
+   INFRAESTRUCTURA - TEXTURA fondo cajas rojo.jpg
+   ============================================ */
+
+.infraestructura-textura {
+    background-image: url('/static/images/texturas/fondo cajas rojo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+.infraestructura-textura::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.7);
+    z-index: 1;
+}
+
+.infraestructura-textura > * {
+    position: relative;
+    z-index: 2;
+}
+
+
+
+
+
+
+/* ============================================
+   FONDO PRINCIPAL PARA SECCIONES BLANCAS
+   ============================================ */
+
+.seccion-fondo-cajas {
+    background-image: url('/static/images/texturas/fondo cajas.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+.seccion-fondo-cajas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.3);  /* 30% opacidad - se ve bien la imagen */
+    z-index: 1;
+}
+
+.seccion-fondo-cajas > * {
+    position: relative;
+    z-index: 2;
+}
+
+
+/* ============================================
+   POLOS DE INVERSIÓN - CIERRE CON TEXTURA ROJA AL 60%
+   ============================================ */
+
+.seccion-polos-cierre {
+    background-image: url('/static/images/texturas/rextangulo rojo.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.seccion-polos-cierre::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.6);  /* 60% - igual que los indicadores */
+    border-radius: 24px;
+    z-index: 1;
+}
+
+.seccion-polos-cierre > * {
+    position: relative;
+    z-index: 2;
+}
+
+
+/* ============================================
+   CTA FINAL - TEXTURA ROJA AL 60%
+   ============================================ */
+
+.seccion-cta-final {
+    background-image: url('/static/images/texturas/rextangulo rojo.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    padding: 5rem 0;
+}
+
+.seccion-cta-final::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.6);
+    z-index: 1;
+}
+
+.seccion-cta-final > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ===== BOTONES DEL CTA ===== */
+.seccion-cta-final .btn-cta-oro {
+    background: linear-gradient(90deg, #C49955 0%, #b0883a 100%);
+    color: #4a0a22;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-shadow: 0 4px 20px rgba(196, 153, 85, 0.3);
+}
+
+.seccion-cta-final .btn-cta-oro:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 35px rgba(196, 153, 85, 0.5);
+    text-decoration: none;
+    color: #4a0a22;
+}
+
+.seccion-cta-final .btn-cta-outline {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+    color: white;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.seccion-cta-final .btn-cta-outline:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+    text-decoration: none;
+    color: white;
+}

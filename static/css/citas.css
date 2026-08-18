@@ -1,0 +1,374 @@
+/* ============================================
+   CITAS - ESTILOS
+   ============================================ */
+
+.cita-container {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+    padding: 2rem;
+}
+
+.cita-title {
+    color: #991547;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.cita-subtitle {
+    color: #6b7280;
+    margin-bottom: 2rem;
+}
+
+/* ===== CALENDARIO ===== */
+.calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.calendario-header {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    padding: 0.5rem 0;
+}
+
+.calendario-dia {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    background: #f9fafb;
+    color: #1f2937;
+    user-select: none;
+}
+
+.calendario-dia:hover:not(.disabled):not(.selected) {
+    background: #fdf2f5;
+    border-color: #991547;
+    transform: scale(1.05);
+}
+
+.calendario-dia.disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.calendario-dia.selected {
+    background: #991547;
+    color: white;
+    border-color: #991547;
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(153,21,71,0.3);
+}
+
+.calendario-dia.today {
+    border-color: #D4A555;
+}
+
+.calendario-dia .dia-numero {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.calendario-dia .dia-nombre {
+    font-size: 0.5rem;
+    font-weight: 400;
+    color: #6b7280;
+    display: block;
+    margin-top: 0.1rem;
+}
+
+.calendario-dia.selected .dia-nombre {
+    color: rgba(255,255,255,0.7);
+}
+
+.calendario-dia.disabled .dia-nombre {
+    color: #9ca3af;
+}
+
+/* ===== HORARIOS ===== */
+.horarios-container {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #f3f4f6;
+}
+
+.horarios-container .horarios-titulo {
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.8rem;
+}
+
+.horario-btn {
+    padding: 1rem 0.5rem;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    text-align: center;
+    color: #1f2937;
+}
+
+.horario-btn:hover:not(.ocupado):not(.selected) {
+    border-color: #991547;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(153,21,71,0.1);
+}
+
+.horario-btn.disponible {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.horario-btn.disponible:hover {
+    background: #dcfce7;
+    border-color: #22c55e;
+}
+
+.horario-btn.ocupado {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.horario-btn.selected {
+    background: #991547;
+    border-color: #991547;
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(153,21,71,0.3);
+}
+
+.horario-btn .estado-icono {
+    display: block;
+    font-size: 0.6rem;
+    margin-top: 0.3rem;
+}
+
+.horario-btn.selected .estado-icono {
+    color: rgba(255,255,255,0.7);
+}
+
+/* ===== FORMULARIO ===== */
+.formulario-cita {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f3f4f6;
+}
+
+.formulario-cita .grid-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.formulario-cita .campo {
+    display: flex;
+    flex-direction: column;
+}
+
+.formulario-cita .campo label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.3rem;
+}
+
+.formulario-cita .campo input,
+.formulario-cita .campo textarea,
+.formulario-cita .campo select {
+    padding: 0.8rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    width: 100%;
+    background: white;
+}
+
+.formulario-cita .campo input:focus,
+.formulario-cita .campo textarea:focus,
+.formulario-cita .campo select:focus {
+    border-color: #991547;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(153,21,71,0.08);
+}
+
+.formulario-cita .campo textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.formulario-cita .campo-full {
+    grid-column: 1 / -1;
+}
+
+.btn-agendar {
+    background: linear-gradient(135deg, #991547, #771139);
+    color: white;
+    padding: 1rem 3rem;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1.5rem;
+    width: 100%;
+}
+
+.btn-agendar:hover:not(:disabled) {
+    transform: scale(1.02);
+    box-shadow: 0 8px 30px rgba(153,21,71,0.3);
+}
+
+.btn-agendar:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-cancelar {
+    padding: 0.8rem 2rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 50px;
+    background: white;
+    color: #6b7280;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-cancelar:hover {
+    border-color: #991547;
+    color: #991547;
+}
+
+.btn-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+/* ===== CONFIRMACIÓN ===== */
+.confirmacion-icono {
+    width: 96px;
+    height: 96px;
+    background: #dcfce7;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+.confirmacion-icono i {
+    font-size: 3rem;
+    color: #22c55e;
+}
+
+/* ===== MIS CITAS ===== */
+.cita-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    border-left: 4px solid #991547;
+    transition: all 0.3s ease;
+}
+
+.cita-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+
+.estado-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.estado-badge.pendiente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.estado-badge.confirmada {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.estado-badge.cancelada {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.estado-badge.completada {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.estado-badge.no_asistio {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .formulario-cita .grid-campos {
+        grid-template-columns: 1fr;
+    }
+    
+    .horarios-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    }
+    
+    .calendario-grid {
+        gap: 0.3rem;
+    }
+    
+    .btn-actions {
+        flex-direction: column;
+    }
+    
+    .btn-actions .btn-cancelar,
+    .btn-actions .btn-agendar {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .cita-container {
+        padding: 1rem;
+    }
+}

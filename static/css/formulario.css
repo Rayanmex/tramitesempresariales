@@ -1,0 +1,607 @@
+/* ===== INDICADOR DE PASOS ===== */
+.step-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;  /* ⬅️ Permite que los elementos salten en pantallas muy pequeñas */
+    padding: 0.5rem 0;
+}
+
+.step-indicator .step {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #1f2937;
+    background: white;
+    border: 2px solid #d1d5db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.step-indicator .step .number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+}
+
+.step-indicator .step .step-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.step-indicator .connector {
+    flex-shrink: 0;
+    width: 18px;
+    height: 3px;
+    background: #d1d5db;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+
+/* ⬇️ PASO ACTIVO (ROJO) ⬇️ */
+.step-indicator .step.active {
+    background: linear-gradient(135deg, #991547 0%, #771139 100%);
+    color: white;
+    border-color: #991547;
+    box-shadow: 0 4px 20px rgba(153, 21, 71, 0.4);
+    transform: scale(1.05);
+}
+
+/* ⬇️ PASO COMPLETADO (VERDE) ⬇️ */
+.step-indicator .step.completed {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: white;
+    border-color: #16a34a;
+    box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
+}
+
+.step-indicator .step .number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+}
+
+/* ⬇️ NÚMERO EN PASO ACTIVO ⬇️ */
+.step-indicator .step.active .number {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* ⬇️ NÚMERO EN PASO COMPLETADO ⬇️ */
+.step-indicator .step.completed .number {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.step-indicator .step .step-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+/* ⬇️ TEXTO EN PASO ACTIVO ⬇️ */
+.step-indicator .step.active .step-label {
+    color: white;
+}
+
+/* ⬇️ TEXTO EN PASO COMPLETADO ⬇️ */
+.step-indicator .step.completed .step-label {
+    color: white;
+}
+
+.step-indicator .connector {
+    flex-shrink: 0;
+    width: 18px;
+    height: 3px;
+    background: #d1d5db;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+/* ⬇️ CONECTOR ACTIVO (ROJO) ⬇️ */
+.step-indicator .connector.active {
+    background: linear-gradient(90deg, #991547, #771139);
+    height: 4px;
+}
+
+/* ⬇️ CONECTOR COMPLETADO (VERDE) ⬇️ */
+.step-indicator .connector.completed {
+    background: #16a34a;
+    height: 4px;
+}
+
+/* ===== RESPONSIVE - PANTALLAS GRANDES ===== */
+@media (min-width: 1024px) {
+    .step-indicator {
+        flex-wrap: nowrap;  /* ⬅️ En desktop, todos en una línea */
+        gap: 0.5rem;
+    }
+    .step-indicator .step {
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+    }
+    .step-indicator .step .step-label {
+        font-size: 0.7rem;
+    }
+    .step-indicator .connector {
+        width: 25px;
+    }
+}
+
+/* ===== RESPONSIVE - TABLET ===== */
+@media (max-width: 1023px) and (min-width: 769px) {
+    .step-indicator {
+        flex-wrap: nowrap;
+        gap: 0.3rem;
+    }
+    .step-indicator .step {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.65rem;
+    }
+    .step-indicator .step .step-label {
+        display: none;  /* ⬅️ Oculta el texto en tablet, solo números */
+    }
+    .step-indicator .connector {
+        width: 15px;
+    }
+}
+
+/* ===== RESPONSIVE - MÓVIL ===== */
+@media (max-width: 768px) {
+    .step-indicator {
+        flex-wrap: nowrap;
+        gap: 0.2rem;
+        overflow-x: auto;  /* ⬅️ Scroll horizontal en móvil */
+        padding: 0.5rem 0.5rem;
+        -webkit-overflow-scrolling: touch;  /* ⬅️ Scroll suave en iOS */
+        scrollbar-width: none;  /* ⬅️ Oculta la barra de scroll en Firefox */
+    }
+    .step-indicator::-webkit-scrollbar {
+        display: none;  /* ⬅️ Oculta la barra de scroll en Chrome/Safari */
+    }
+    .step-indicator .step {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.6rem;
+        flex-shrink: 0;
+    }
+    .step-indicator .step .number {
+        width: 20px;
+        height: 20px;
+        font-size: 0.6rem;
+    }
+    .step-indicator .step .step-label {
+        display: none;  /* ⬅️ Oculta el texto en móvil, solo números */
+    }
+    .step-indicator .connector {
+        width: 10px;
+        flex-shrink: 0;
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .step-indicator .step .step-label {
+        display: none;
+    }
+    
+    .step-indicator .step {
+        padding: 0.4rem 0.7rem;
+    }
+    
+    .step-indicator .step .number {
+        width: 24px;
+        height: 24px;
+        font-size: 0.65rem;
+    }
+    
+    .step-indicator .connector {
+        width: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .step-indicator .step {
+        padding: 0.3rem 0.5rem;
+    }
+    
+    .step-indicator .step .number {
+        width: 20px;
+        height: 20px;
+        font-size: 0.55rem;
+    }
+    
+    .step-indicator .connector {
+        width: 10px;
+    }
+}
+/* ===== BARRA DE PROGRESO ===== */
+.progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primario, #991547), var(--color-oro, #C49955));
+    transition: width 0.5s ease;
+    border-radius: 10px;
+}
+
+/* ===== FORMULARIO - RADIO ===== */
+.form-radio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 0.3rem;
+}
+
+.form-radio label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #1f2937;
+    padding: 0.5rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    background: white;
+}
+
+.form-radio label:hover {
+    border-color: var(--color-primario, #991547);
+    background: #fdf2f5;
+}
+
+.form-radio input[type="radio"] {
+    accent-color: var(--color-primario, #991547);
+    width: 16px;
+    height: 16px;
+}
+
+.form-radio label:has(input:checked) {
+    border-color: var(--color-primario, #991547);
+    background: #fdf2f5;
+}
+
+/* ===== CHECKBOX GROUP ===== */
+.form-checkbox-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+}
+
+.form-checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #1f2937;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.form-checkbox-group label:hover {
+    background: #f9fafb;
+}
+
+.form-checkbox-group input[type="checkbox"] {
+    accent-color: var(--color-primario, #991547);
+    width: 16px;
+    height: 16px;
+}
+
+/* ===== BOTONES ===== */
+.btn-nav {
+    padding: 0.6rem 2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-nav:hover {
+    transform: translateY(-2px);
+}
+
+.btn-nav.primary {
+    background: var(--gradiente-secundario, linear-gradient(90deg, #991547 0%, #771139 100%));
+    color: white;
+    box-shadow: 0 4px 15px rgba(153, 21, 71, 0.3);
+}
+
+.btn-nav.primary:hover {
+    box-shadow: 0 8px 30px rgba(153, 21, 71, 0.4);
+}
+
+.btn-nav.secondary {
+    background: white;
+    color: #1f2937;
+    border: 2px solid #991547;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.btn-nav.secondary:hover {
+    background: #fdf2f5;
+    border-color: #771139;
+    box-shadow: 0 4px 15px rgba(153, 21, 71, 0.15);
+}
+
+/* ===== FIELD HELP ===== */
+.field-help {
+    font-size: 0.75rem;
+    color: #1f2937;
+    margin-top: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.field-help i {
+    color: var(--color-oro, #C49955);
+    font-size: 0.7rem;
+}
+
+/* ===== CAMPOS DEPENDIENTES ===== */
+.field-dependiente {
+    display: none;
+}
+
+.field-dependiente.visible {
+    display: block !important;
+}
+
+/* ===== SLIDER ===== */
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.slider-container input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--color-primario, #991547) 0%, var(--color-primario, #991547) 0%, #e5e7eb 0%, #e5e7eb 100%);
+    outline: none;
+    transition: background 0.2s ease;
+    cursor: pointer;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-primario, #991547);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(153, 21, 71, 0.3);
+    transition: all 0.2s ease;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(153, 21, 71, 0.4);
+}
+
+.slider-container input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-primario, #991547);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(153, 21, 71, 0.3);
+}
+
+.slider-value {
+    min-width: 70px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primario, #991547);
+    background: #fdf2f5;
+    padding: 0.3rem 1rem;
+    border-radius: 8px;
+    border: 2px solid #f3e8eb;
+}
+
+.slider-value span {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #6b7280;
+}
+
+/* ===== HORARIOS ===== */
+.horarios-container {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 0.5rem;
+    border: 1px solid #e5e7eb;
+}
+
+.horarios-container .dia-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 1fr;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.horarios-container .dia-row:last-child {
+    border-bottom: none;
+}
+
+.horarios-container .dia-row .dia-nombre {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.9rem;
+}
+
+.horarios-container .dia-row input[type="time"] {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background: white;
+    transition: border-color 0.2s ease;
+    width: 100%;
+    color: #1f2937;
+}
+
+.horarios-container .dia-row input[type="time"]:focus {
+    border-color: var(--color-primario, #991547);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(153, 21, 71, 0.1);
+}
+
+.horarios-container .dia-row input[type="time"]:disabled {
+    background: #f3f4f6;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.horarios-container .toggle-dia {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #1f2937;
+    cursor: pointer;
+}
+
+.horarios-container .toggle-dia input[type="checkbox"] {
+    accent-color: var(--color-primario, #991547);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.horarios-container .toggle-dia input[type="checkbox"]:checked ~ span {
+    color: var(--color-primario, #991547);
+    font-weight: 600;
+}
+
+.horarios-container .horario-inputs {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.horarios-container .horario-inputs span {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .step-indicator .step span:not(.number) {
+        display: none;
+    }
+    
+    .step-indicator .step {
+        padding: 0.3rem 0.6rem;
+    }
+    
+    .form-radio label {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .form-checkbox-group {
+        grid-template-columns: 1fr;
+    }
+    
+    .btn-nav {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+    
+    .nav-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .slider-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .slider-container input[type="range"] {
+        width: 100%;
+    }
+    
+    .slider-value {
+        min-width: 60px;
+        font-size: 1.2rem;
+    }
+    
+    .horarios-container .dia-row {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+        padding: 0.8rem 0;
+    }
+    
+    .horarios-container .dia-row .dia-nombre {
+        font-weight: 700;
+    }
+    
+    .horarios-container .horario-inputs {
+        flex-wrap: wrap;
+    }
+    
+    .horarios-container .horario-inputs input[type="time"] {
+        flex: 1;
+        min-width: 80px;
+    }
+}
+
+@media (max-width: 640px) {
+    .formulario-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .formulario-container {
+        padding: 1rem;
+    }
+}

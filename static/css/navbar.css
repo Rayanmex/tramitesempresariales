@@ -1,0 +1,73 @@
+/* ============================================
+   NAVBAR - Estilos institucionales
+   ============================================ */
+
+/* ===== DROPDOWN POR CLICK ===== */
+.dropdown-menu {
+    display: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+/* Mostrar solo cuando no tiene la clase 'hidden' */
+.dropdown-menu:not(.hidden) {
+    display: block !important;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-menu.hidden {
+    display: none !important;
+}
+
+/* Estilos de los items */
+.dropdown-item {
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: #f3f4f6;
+    padding-left: 1.25rem;
+}
+
+/* Rotación del ícono */
+.dropdown-toggle .fa-chevron-down {
+    transition: transform 0.3s ease;
+}
+
+.dropdown-toggle .fa-chevron-down.rotated {
+    transform: rotate(180deg);
+}
+
+/* ===== MENÚ MÓVIL ===== */
+.mobile-menu {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.mobile-menu.open {
+    transform: translateX(0);
+}
+
+.mobile-overlay {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.mobile-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Submenús móviles ocultos por defecto */
+.mobile-submenu {
+    display: none;
+}
+
+.mobile-submenu.open {
+    display: block;
+}

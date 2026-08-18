@@ -1,0 +1,210 @@
+/* ============================================
+   FOOTER INSTITUCIONAL - TEXTURA ROJA AL 60%
+   ============================================ */
+
+.footer-institucional {
+    background-image: url('/static/images/texturas/rextangulo rojo.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    padding-block: 3rem;
+    border-top: 4px solid #C49955;
+}
+
+.footer-institucional::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.6);
+    z-index: 1;
+}
+
+.footer-institucional > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ===== GRID DEL FOOTER ===== */
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* ===== LOGOS ===== */
+.footer-logos {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.footer-logo {
+    max-width: 260px;  /* Antes: 180px */
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.footer-logo:hover {
+    transform: scale(1.05);
+}
+
+
+
+/* ===== COLUMNAS ===== */
+.footer-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-title {
+    color: #DDC9A3;
+    font-size: 16px;
+    font-weight: 700;
+    padding-bottom: 10px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* ===== ENLACES ===== */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 6px;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.footer-links a:hover {
+    color: #DDC9A3;
+}
+
+/* ===== DIRECCIÓN ===== */
+.footer-address {
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.footer-address p {
+    margin: 0 0 5px 0;
+}
+
+.footer-phone {
+    color: #DDC9A3;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.footer-hours {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+}
+
+/* ===== REDES SOCIALES ===== */
+.footer-social {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.footer-social a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.1);
+}
+
+.footer-social svg {
+    width: 24px;
+    height: 24px;
+}
+
+.footer-social svg path:last-child {
+    fill: #DDC9A3;
+}
+
+.footer-tiktok {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    transition: transform 0.3s ease;
+}
+
+.footer-social a:hover .footer-tiktok {
+    transform: scale(1.1);
+}
+
+/* ===== COPYRIGHT ===== */
+.footer-copyright {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+    
+    .footer-logos {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .footer-logos {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .footer-social {
+        justify-content: center;
+    }
+    
+    .footer-address p {
+        text-align: center;
+    }
+    
+    .footer-links {
+        text-align: center;
+    }
+}

@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ tramite.nombre }} - Ruta del Emprendedor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tramite-detail-header {
+        background: linear-gradient(135deg, {{ tramite.etapa.color }}, {{ tramite.etapa.color }}dd);
+        border-radius: 16px;
+        padding: 2rem;
+        color: white;
+    }
+    .info-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+    .info-card:hover {
+        border-color: #991547;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .info-card .label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+    }
+    .estado-badge {
+        font-size: 0.75rem;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    .estado-completado { background: #dcfce7; color: #16a34a; }
+    .estado-iniciado { background: #fef3c7; color: #d97706; }
+    .estado-pendiente { background: #f3f4f6; color: #6b7280; }
+    
+    .btn-estado {
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+    }
+    .btn-estado:hover {
+        transform: scale(1.02);
+    }
+    .btn-completar { background: #16a34a; color: white; }
+    .btn-completar:hover { background: #15803d; }
+    .btn-iniciar { background: #d97706; color: white; }
+    .btn-iniciar:hover { background: #b45309; }
+    .btn-pendiente { background: #6b7280; color: white; }
+    .btn-pendiente:hover { background: #4b5563; }
+    
+    .requisito-item {
+        padding: 0.4rem 0;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.9rem;
+    }
+    .requisito-item:last-child { border-bottom: none; }
+    .requisito-item .numero {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        background: #f3f4f6;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 24px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #6b7280;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 pt-20">
+
+    <!-- Volver -->
+    <a href="{% url 'ruta_emprendedor:etapa_detalle' tramite.etapa.slug %}" 
+       class="inline-flex items-center text-[#991547] hover:text-[#771139] transition mb-4">
+        <i class="fas fa-arrow-left mr-2"></i> Volver a {{ tramite.etapa.nombre }}
+    </a>
+
+    <!-- Header -->
+    <div class="tramite-detail-header">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl"><i class="fas {{ tramite.icono }}"></i></span>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">{{ tramite.nombre }}</h1>
+                        <div class="flex flex-wrap items-center gap-2 mt-1 text-white/80 text-sm">
+                            <span>{{ tramite.dependencia }}</span>
+                            <span>•</span>
+                            <span>{{ tramite.get_nivel_display }}</span>
+                            {% if tramite.tiempo_resolucion %}
+                            <span>•</span>
+                            <span>⏱️ {{ tramite.tiempo_resolucion }}</span>
+                            {% endif %}
+                            {% if tramite.tipo == 'OBLIGATORIO' %}
+                            <span class="bg-red-500/30 px-2 py-0.5 rounded-full text-xs">Obligatorio</span>
+                            {% elif tramite.tipo == 'RECOMENDADO' %}
+                            <span class="bg-blue-500/30 px-2 py-0.5 rounded-full text-xs">Recomendado</span>
+                            {% else %}
+                            <span class="bg-gray-500/30 px-2 py-0.5 rounded-full text-xs">Opcional</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span class="estado-badge estado-{{ progreso.estado|lower }}">
+                {{ progreso.get_estado_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Contenido -->
+    <div class="grid md:grid-cols-3 gap-6 mt-6">
+        <!-- Información principal -->
+        <div class="md:col-span-2 space-y-4">
+            <!-- Descripción -->
+            <div class="info-card">
+                <div class="label">Descripción</div>
+                <p class="mt-1 text-gray-700">{{ tramite.descripcion }}</p>
+            </div>
+
+            <!-- Requisitos -->
+            {% if tramite.requisitos %}
+            <div class="info-card">
+                <div class="label">Requisitos</div>
+                <div class="mt-2">
+                    {% for req in tramite.requisitos.splitlines %}
+                        {% if req.strip %}
+                        <div class="requisito-item">
+                            <span class="numero">{{ forloop.counter }}</span>
+                            {{ req }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Fundamento Legal -->
+            {% if tramite.fundamento_legal %}
+            <div class="info-card">
+                <div class="label">Fundamento Legal</div>
+                <div class="mt-1 text-gray-700 text-sm whitespace-pre-line">{{ tramite.fundamento_legal }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-4">
+            <!-- Estado y acciones -->
+            <div class="info-card">
+                <div class="label">Estado Actual</div>
+                <div class="mt-2">
+                    <span class="estado-badge estado-{{ progreso.estado|lower }} text-base">
+                        {{ progreso.get_estado_display }}
+                    </span>
+                </div>
+
+                <form method="POST" action="{% url 'ruta_emprendedor:actualizar_progreso' tramite.slug %}" class="mt-3">
+                    {% csrf_token %}
+                    <div class="flex flex-col gap-2">
+                        <button type="submit" name="estado" value="INICIADO" 
+                                class="btn-estado btn-iniciar">
+                            <i class="fas fa-play mr-2"></i> Marcar como Iniciado
+                        </button>
+                        <button type="submit" name="estado" value="COMPLETADO" 
+                                class="btn-estado btn-completar">
+                            <i class="fas fa-check mr-2"></i> Marcar como Completado
+                        </button>
+                        <button type="submit" name="estado" value="PENDIENTE" 
+                                class="btn-estado btn-pendiente">
+                            <i class="fas fa-undo mr-2"></i> Resetear
+                        </button>
+                    </div>
+                </form>
+                
+                {% if progreso.fecha_inicio %}
+                <div class="mt-3 text-xs text-gray-400">
+                    <i class="fas fa-calendar-alt mr-1"></i> Iniciado: {{ progreso.fecha_inicio|date:"d/m/Y H:i" }}
+                </div>
+                {% endif %}
+                {% if progreso.fecha_completado %}
+                <div class="text-xs text-green-600">
+                    <i class="fas fa-check-circle mr-1"></i> Completado: {{ progreso.fecha_completado|date:"d/m/Y H:i" }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Costo -->
+            {% if tramite.costo %}
+            <div class="info-card">
+                <div class="label">Costo Estimado</div>
+                <div class="mt-1 text-xl font-bold text-[#991547]">{{ tramite.costo }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Contacto -->
+            {% if tramite.telefono or tramite.direccion or tramite.url_tramite %}
+            <div class="info-card">
+                <div class="label">Contacto e Información</div>
+                <div class="mt-2 space-y-2 text-sm">
+                    {% if tramite.telefono %}
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-phone text-[#991547]"></i>
+                        <span>{{ tramite.telefono }}</span>
+                    </div>
+                    {% endif %}
+                    {% if tramite.direccion %}
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-map-marker-alt text-[#991547] mt-1"></i>
+                        <span class="text-gray-600">{{ tramite.direccion }}</span>
+                    </div>
+                    {% endif %}
+                    {% if tramite.url_tramite %}
+                    <div class="mt-2">
+                        <a href="{{ tramite.url_tramite }}" target="_blank" 
+                           class="inline-flex items-center text-[#991547] hover:text-[#771139] font-medium transition">
+                            <i class="fas fa-external-link-alt mr-2"></i> Ir al trámite en línea
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Navegación entre trámites -->
+    <div class="flex flex-wrap justify-between items-center mt-8 pt-6 border-t border-gray-200">
+        <div>
+            {% if anterior %}
+            <a href="{% url 'ruta_emprendedor:tramite_detalle' anterior.slug %}" 
+               class="text-[#991547] hover:text-[#771139] transition text-sm">
+                <i class="fas fa-chevron-left mr-2"></i> {{ anterior.nombre|truncatechars:35 }}
+            </a>
+            {% else %}
+            <span class="text-gray-400 text-sm">← Sin trámite anterior</span>
+            {% endif %}
+        </div>
+        <div>
+            <span class="text-xs text-gray-400">{{ tramite.etapa.nombre }} • {{ total_etapa }} trámites</span>
+        </div>
+        <div>
+            {% if siguiente %}
+            <a href="{% url 'ruta_emprendedor:tramite_detalle' siguiente.slug %}" 
+               class="text-[#991547] hover:text-[#771139] transition text-sm">
+                {{ siguiente.nombre|truncatechars:35 }} <i class="fas fa-chevron-right ml-2"></i>
+            </a>
+            {% else %}
+            <span class="text-gray-400 text-sm">Sin trámite siguiente →</span>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

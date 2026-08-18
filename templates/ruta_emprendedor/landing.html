@@ -1,0 +1,505 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ruta de Trámites - Invierte en Tabasco{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ESTILOS GENERALES ===== */
+    .section-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        line-height: 1.2;
+    }
+    .section-title span {
+        color: #991547;
+    }
+    .section-subtitle {
+        font-size: 1.05rem;
+        color: #6b7280;
+        max-width: 600px;
+        margin: 0.5rem auto 0;
+    }
+
+    /* ===== HERO - PANTALLA COMPLETA (MITAD) ===== */
+    .hero-invest {
+        position: relative;
+        width: 100%;
+        height: 50vh;
+        min-height: 420px;
+        max-height: 600px;
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+    }
+    /* Imagen de fondo */
+    .hero-invest .hero-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 1.0;
+        z-index: 0;
+    }
+    /* Overlay oscuro para legibilidad */
+    .hero-invest .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, 
+            rgba(15,15,26,0.85) 0%, 
+            rgba(26,26,46,0.70) 50%, 
+            rgba(153,21,71,0.75) 100%
+        );
+        z-index: 1;
+    }
+    /* Decoración de burbujas */
+    .hero-invest::before {
+        content: '';
+        position: absolute;
+        top: -30%;
+        right: -10%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(212,165,85,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 2;
+        pointer-events: none;
+    }
+    .hero-invest::after {
+        content: '';
+        position: absolute;
+        bottom: -20%;
+        left: -5%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(212,165,85,0.05) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 2;
+        pointer-events: none;
+    }
+    .hero-invest .hero-content {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        padding: 2rem 3rem;
+    }
+    .hero-invest .hero-badge {
+        display: inline-block;
+        padding: 0.25rem 1rem;
+        background: rgba(212,165,85,0.15);
+        border: 1px solid rgba(212,165,85,0.2);
+        border-radius: 30px;
+        color: #D4A555;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        backdrop-filter: blur(4px);
+    }
+    .hero-invest h1 {
+        font-size: 3.2rem;
+        font-weight: 800;
+        color: white;
+        line-height: 1.1;
+        max-width: 650px;
+        text-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+    .hero-invest h1 .highlight {
+        background: linear-gradient(135deg, #D4A555, #f0d080);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .hero-invest .hero-desc {
+        color: rgba(255,255,255,0.85);
+        font-size: 1.1rem;
+        max-width: 550px;
+        margin: 0.5rem 0 1.2rem;
+        line-height: 1.6;
+        text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+    }
+    .hero-invest .hero-desc strong {
+        color: #D4A555;
+        font-weight: 600;
+    }
+    .hero-invest .hero-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+    .hero-invest .btn-primary-invest {
+        display: inline-block;
+        background: #D4A555;
+        color: #0f0f1a;
+        padding: 0.7rem 2.2rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(212,165,85,0.3);
+    }
+    .hero-invest .btn-primary-invest:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 40px rgba(212,165,85,0.4);
+        background: #c49a45;
+    }
+    .hero-invest .btn-outline-invest {
+        display: inline-block;
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(8px);
+        color: white;
+        padding: 0.7rem 2.2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: 2px solid rgba(255,255,255,0.2);
+        cursor: pointer;
+    }
+    .hero-invest .btn-outline-invest:hover {
+        border-color: rgba(255,255,255,0.5);
+        background: rgba(255,255,255,0.12);
+    }
+
+    /* ===== SECCIÓN DE OPCIONES ===== */
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .option-card-vndi {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem 1.8rem;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        text-align: center;
+        position: relative;
+    }
+    .option-card-vndi:hover {
+        transform: translateY(-4px);
+        border-color: #991547;
+        box-shadow: 0 20px 60px rgba(153,21,71,0.10);
+    }
+    .option-card-vndi .icon-wrapper {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.8rem;
+        color: white;
+    }
+    .option-card-vndi .icon-wrapper.amarillo { background: linear-gradient(135deg, #D4A555, #b8923f); }
+    .option-card-vndi .icon-wrapper.azul { background: linear-gradient(135deg, #2563EB, #1d4ed8); }
+    .option-card-vndi .icon-wrapper.verde { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .option-card-vndi h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 0.4rem;
+    }
+    .option-card-vndi p {
+        color: #6b7280;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+    .option-card-vndi .btn-option-vndi {
+        display: inline-block;
+        padding: 0.5rem 1.8rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+    .option-card-vndi .btn-option-vndi:hover {
+        transform: scale(1.04);
+    }
+    .option-card-vndi .btn-option-vndi.primario {
+        background: #991547;
+        color: white;
+    }
+    .option-card-vndi .btn-option-vndi.primario:hover {
+        background: #771139;
+        box-shadow: 0 8px 30px rgba(153,21,71,0.3);
+    }
+    .option-card-vndi .btn-option-vndi.secundario {
+        background: #f3f4f6;
+        color: #1a1a2e;
+        border: 1px solid #e5e7eb;
+    }
+    .option-card-vndi .btn-option-vndi.secundario:hover {
+        background: #e5e7eb;
+        border-color: #991547;
+    }
+    .option-card-vndi .btn-option-vndi.terciario {
+        background: transparent;
+        color: #1a1a2e;
+        border: 2px solid #e5e7eb;
+    }
+    .option-card-vndi .btn-option-vndi.terciario:hover {
+        border-color: #991547;
+        background: #fafafa;
+    }
+    .option-card-vndi .tag-vndi {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        font-size: 0.55rem;
+        padding: 0.15rem 0.7rem;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .option-card-vndi .tag-vndi.popular {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .option-card-vndi .tag-vndi.recomendado {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    /* ===== CÓMO FUNCIONA ===== */
+    .step-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+    .step-card:hover {
+        border-color: #991547;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        transform: translateY(-3px);
+    }
+    .step-card .step-number {
+        width: 48px;
+        height: 48px;
+        background: #991547;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.2rem;
+        margin: 0 auto 0.8rem;
+    }
+    .step-card h4 {
+        font-weight: 700;
+        color: #1a1a2e;
+        font-size: 1rem;
+    }
+    .step-card p {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-top: 0.2rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .hero-invest {
+            height: 40vh;
+            min-height: 350px;
+            max-height: 500px;
+            border-radius: 16px;
+        }
+        .hero-invest .hero-content {
+            padding: 1.5rem;
+        }
+        .hero-invest h1 {
+            font-size: 2rem;
+        }
+        .hero-invest .hero-desc {
+            font-size: 0.95rem;
+        }
+        .section-title {
+            font-size: 1.8rem;
+        }
+        .option-card-vndi {
+            padding: 1.5rem 1.2rem;
+        }
+    }
+    @media (max-width: 480px) {
+        .hero-invest {
+            height: 35vh;
+            min-height: 300px;
+        }
+        .hero-invest h1 {
+            font-size: 1.6rem;
+        }
+        .hero-invest .hero-buttons .btn-primary-invest,
+        .hero-invest .hero-buttons .btn-outline-invest {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl pt-20 md:pt-24 lg:pt-28">
+
+    <!-- ===== HERO - PANTALLA COMPLETA (MITAD) CON IMAGEN ===== -->
+    <div class="hero-invest" data-aos="fade-down">
+        <!-- Imagen de fondo -->
+        <img src="{% static 'C:\ventanilla_digiital\static\images\2030\01-convenciones1.png' %}" 
+             alt="Invierte en Tabasco" 
+             class="hero-bg">
+        <!-- Overlay oscuro -->
+        <div class="hero-overlay"></div>
+        
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-route mr-2"></i> RUTA DE TRÁMITES
+            </div>
+            <h1>
+                Invierte en <span class="highlight">Tabasco</span>
+            </h1>
+            <p class="hero-desc">
+                Encuentra los trámites que necesitas para <strong>formalizar, regularizar o expandir</strong> tu negocio en el estado.
+            </p>
+            <div class="hero-buttons">
+                <a href="{% url 'ruta_emprendedor:iniciar_ruta' %}" class="btn-primary-invest">
+                    <i class="fas fa-rocket mr-2"></i> Comenzar mi Ruta
+                </a>
+                
+                <a href="#ayuda" class="btn-outline-invest">
+                    <i class="fas fa-question-circle mr-2"></i> Necesito ayuda / Generar Cita
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== OPCIONES ===== -->
+    <section id="opciones">
+        <div class="text-center mb-8" data-aos="fade-up">
+            <h2 class="section-title">
+                ¿Qué trámites <span>debo realizar</span>?
+            </h2>
+            <p class="section-subtitle">
+                Elige la opción que mejor describa tu situación y comienza tu ruta de trámites.
+            </p>
+        </div>
+
+        <div class="options-grid">
+            <!-- Opción 1: No sé qué trámites necesito -->
+            <div class="option-card-vndi" data-aos="fade-up" data-aos-delay="100">
+                
+                <div class="icon-wrapper amarillo">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h3>No sé qué trámites necesito</h3>
+                <p>
+                    Responde un cuestionario rápido y te guiaremos paso a paso para identificar 
+                    los trámites que tu proyecto necesita.
+                </p>
+                <a href="{% url 'ruta_emprendedor:iniciar_ruta' %}?tipo=cuestionario" class="btn-option-vndi primario">
+                    <i class="fas fa-clipboard-list mr-2"></i> Responder cuestionario
+                </a>
+            </div>
+
+            <!-- Opción 2: Ya sé qué trámites necesito -->
+            <div class="option-card-vndi" data-aos="fade-up" data-aos-delay="200">
+                
+                <div class="icon-wrapper azul">
+                    <i class="fas fa-check-double"></i>
+                </div>
+                <h3>Ya sé qué trámites necesito</h3>
+                <p>
+                    Si ya conoces los trámites que requiere tu negocio, selecciona manualmente 
+                    los que necesitas y comienza tu ruta.
+                </p>
+                <a href="{% url 'ruta_emprendedor:iniciar_ruta' %}?tipo=manual" class="btn-option-vndi secundario">
+                    <i class="fas fa-hand-pointer mr-2"></i> Seleccionar trámites
+                </a>
+            </div>
+
+            <!-- Opción 3: Ya tengo mi ruta -->
+            <div class="option-card-vndi" data-aos="fade-up" data-aos-delay="300">
+                <div class="icon-wrapper verde">
+                    <i class="fas fa-route"></i>
+                </div>
+                <h3>Ya tengo mi ruta</h3>
+                <p>
+                    Si ya iniciaste tu ruta de trámites, accede a tu proyecto y da seguimiento 
+                    a tus trámites.
+                </p>
+                <a href="{% url 'ruta_emprendedor:dashboard' %}" class="btn-option-vndi terciario">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Acceder a mi proyecto
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CÓMO FUNCIONA ===== -->
+    <section class="mt-16">
+        <div class="text-center mb-10" data-aos="fade-up">
+            <h2 class="section-title">
+                ¿Cómo funciona la <span>Ruta de Trámites</span>?
+            </h2>
+            <p class="section-subtitle">
+                Tres pasos sencillos para formalizar tu negocio en Tabasco.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <div class="step-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="step-number">1</div>
+                <h4>Responde el cuestionario</h4>
+                <p>Cuéntanos sobre tu negocio y te recomendaremos los trámites adecuados.</p>
+            </div>
+            <div class="step-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="step-number">2</div>
+                <h4>Recibe tu ruta personalizada</h4>
+                <p>Obtén una lista de trámites organizados por etapa y prioridad.</p>
+            </div>
+            <div class="step-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="step-number">3</div>
+                <h4>Gestiona y da seguimiento</h4>
+                <p>Da seguimiento a tus trámites y recibe notificaciones de avance.</p>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animación de entrada para las tarjetas
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.option-card-vndi');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 150 + 300);
+        });
+    });
+</script>
+{% endblock %}

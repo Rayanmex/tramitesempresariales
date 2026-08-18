@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agendar Cita - Ventanilla Digital Tabasco{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/citas.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-4xl pt-20 md:pt-24 lg:pt-28">
+    <div class="cita-container">
+        <h1 class="cita-title">
+            <i class="fas fa-calendar-plus mr-3"></i>Agendar Cita
+        </h1>
+        <p class="cita-subtitle">Selecciona una fecha y hora disponible para tu cita. <span class="text-[#991547] font-semibold">No necesitas iniciar sesión.</span></p>
+
+        <!-- ===== CALENDARIO ===== -->
+        <div class="calendario-grid" id="calendarioGrid">
+            <!-- Los días se generan con JavaScript -->
+        </div>
+
+        <!-- ===== HORARIOS ===== -->
+        <div class="horarios-container" id="horariosContainer">
+            <div class="horarios-titulo">
+                <i class="fas fa-clock mr-2"></i>Selecciona una hora
+            </div>
+            <div class="horarios-grid" id="horariosGrid">
+                <div class="text-gray-400 text-sm">Selecciona una fecha primero</div>
+            </div>
+        </div>
+
+        <!-- ===== FORMULARIO ===== -->
+        <form method="POST" id="formCita" class="formulario-cita">
+            {% csrf_token %}
+            
+            <div class="grid-campos">
+                                              
+                <div class="campo">
+                    <label for="id_nombre">Nombre completo *</label>
+                    {{ form.nombre }}
+                </div>
+                <div class="campo">
+                    <label for="id_email">Email *</label>
+                    {{ form.email }}
+                </div>
+                <div class="campo">
+                    <label for="id_telefono">Teléfono *</label>
+                    {{ form.telefono }}
+                </div>
+                <div class="campo">
+                    <label for="id_empresa">Empresa / Proyecto</label>
+                    {{ form.empresa }}
+                </div>
+                <div class="campo campo-full">
+                    <label for="id_descripcion">Motivo de la cita</label>
+                    {{ form.descripcion }}
+                </div>
+            </div>
+            
+            <!-- Campos ocultos para fecha y hora -->
+            <input type="hidden" name="fecha" id="id_fecha_hidden">
+            <input type="hidden" name="hora" id="id_hora_hidden">
+            
+            <!-- Campos ocultos para el usuario (si está autenticado) -->
+            {% if user.is_authenticated %}
+                <input type="hidden" name="usuario" value="{{ user.id }}">
+            {% endif %}
+            
+            <div class="btn-actions">
+                <a href="{% url 'info_general:inicio' %}" class="btn-cancelar">
+                    <i class="fas fa-arrow-left mr-2"></i> Cancelar
+                </a>
+                <button type="submit" class="btn-agendar" id="btnAgendar" disabled>
+                    <i class="fas fa-check mr-2"></i> Agendar cita
+                </button>
+            </div>
+        </form>
+        
+        <div class="mt-4 text-center text-sm text-gray-400">
+            <i class="fas fa-lock mr-1"></i> Tus datos están seguros. No compartiremos tu información.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/citas.js' %}"></script>
+{% endblock %}

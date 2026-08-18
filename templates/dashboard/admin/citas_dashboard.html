@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Citas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_citas.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl pt-20 md:pt-24 lg:pt-28">
+
+    <!-- ===== HEADER ===== -->
+    <div class="dashboard-header">
+        <div class="content">
+            <div class="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1>
+                        <i class="fas fa-calendar-check mr-3"></i> Dashboard de Citas
+                    </h1>
+                    <p>Gestiona todas las citas agendadas en la plataforma</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{% url 'dashboard_admin' %}" class="btn-dashboard btn-primary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                    <a href="{% url 'citas:agendar_cita' %}" class="btn-dashboard btn-outline">
+                        <i class="fas fa-plus"></i> Nueva Cita
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== STATS ===== -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-[#991547]">{{ total_citas }}</div>
+                    <div class="label">Total citas</div>
+                </div>
+                <div class="icon-wrapper" style="background: rgba(153,21,71,0.1); color: #991547;">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-yellow-600">{{ citas_pendientes }}</div>
+                    <div class="label">Pendientes</div>
+                </div>
+                <div class="icon-wrapper" style="background: rgba(234,179,8,0.1); color: #eab308;">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-green-600">{{ citas_confirmadas }}</div>
+                    <div class="label">Confirmadas</div>
+                </div>
+                <div class="icon-wrapper" style="background: rgba(16,185,129,0.1); color: #10b981;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-red-600">{{ citas_canceladas }}</div>
+                    <div class="label">Canceladas</div>
+                </div>
+                <div class="icon-wrapper" style="background: rgba(239,68,68,0.1); color: #ef4444;">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-blue-600">{{ citas_completadas }}</div>
+                    <div class="label">Completadas</div>
+                </div>
+                <div class="icon-wrapper" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+                    <i class="fas fa-check-double"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CITAS DE HOY ===== -->
+    <div class="section-card mb-6">
+        <div class="card-title">
+            <i class="fas fa-calendar-day"></i> Citas de Hoy
+            <span class="text-sm text-gray-400 font-normal ml-2">({{ citas_hoy|length }})</span>
+        </div>
+        {% if citas_hoy %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Hora</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas_hoy %}
+                    <tr>
+                        <td class="font-medium">{{ cita.nombre }}</td>
+                        <td>{{ cita.hora|time:"H:i" }}</td>
+                        <td>{{ cita.telefono }}</td>
+                        <td>{{ cita.email }}</td>
+                        <td>
+                            <span class="estado-badge {{ cita.estado }}">
+                                <i class="fas 
+                                    {% if cita.estado == 'pendiente' %}fa-clock
+                                    {% elif cita.estado == 'confirmada' %}fa-check-circle
+                                    {% elif cita.estado == 'cancelada' %}fa-times-circle
+                                    {% elif cita.estado == 'completada' %}fa-check-circle
+                                    {% else %}fa-question-circle{% endif %} mr-1">
+                                </i>
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex gap-1">
+                                <button onclick="abrirModalDetalle({{ cita.id }})" class="btn-accion ver" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if cita.estado == 'pendiente' %}
+                                <button onclick="confirmarCita({{ cita.id }})" class="btn-accion confirmar" title="Confirmar">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button onclick="abrirModalRechazo({{ cita.id }}, '{{ cita.nombre }}')" class="btn-accion rechazar" title="Rechazar">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-4">No hay citas para hoy</p>
+        {% endif %}
+    </div>
+
+    <!-- ===== FILTROS ===== -->
+    <div class="filtros">
+        <form method="GET" class="flex flex-wrap gap-3 w-full">
+            <input type="text" name="busqueda" placeholder="Buscar por nombre, email..." value="{{ filtro_busqueda }}" class="flex-1 min-w-[200px]">
+            <select name="estado" class="min-w-[150px]">
+                <option value="">Todos los estados</option>
+                {% for key, value in estados %}
+                <option value="{{ key }}" {% if filtro_estado == key %}selected{% endif %}>
+                    {{ value }}
+                </option>
+                {% endfor %}
+            </select>
+            <input type="date" name="fecha" value="{{ filtro_fecha }}" class="min-w-[150px]">
+            <button type="submit" class="bg-[#991547] text-white px-4 py-2 rounded-lg hover:bg-[#771139] transition">
+                <i class="fas fa-search mr-2"></i> Filtrar
+            </button>
+            <a href="{% url 'citas:dashboard_citas' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-undo mr-2"></i> Limpiar
+            </a>
+        </form>
+    </div>
+
+    <!-- ===== LISTA DE CITAS ===== -->
+    <div class="section-card">
+        <div class="card-title flex justify-between items-center">
+            <span>
+                <i class="fas fa-list mr-2"></i> Todas las citas
+                <span class="text-sm text-gray-400 font-normal ml-2">({{ citas_filtradas|length }})</span>
+            </span>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas_filtradas %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="font-medium">{{ cita.nombre }}</td>
+                        <td>{{ cita.fecha|date:"d/m/Y" }}</td>
+                        <td>{{ cita.hora|time:"H:i" }}</td>
+                        <td>{{ cita.telefono }}</td>
+                        <td>{{ cita.email }}</td>
+                        <td>
+                            <span class="estado-badge {{ cita.estado }}">
+                                <i class="fas 
+                                    {% if cita.estado == 'pendiente' %}fa-clock
+                                    {% elif cita.estado == 'confirmada' %}fa-check-circle
+                                    {% elif cita.estado == 'cancelada' %}fa-times-circle
+                                    {% elif cita.estado == 'completada' %}fa-check-circle
+                                    {% else %}fa-question-circle{% endif %} mr-1">
+                                </i>
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex gap-1">
+                                <button onclick="abrirModalDetalle({{ cita.id }})" class="btn-accion ver" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if cita.estado == 'pendiente' %}
+                                <button onclick="confirmarCita({{ cita.id }})" class="btn-accion confirmar" title="Confirmar">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button onclick="abrirModalRechazo({{ cita.id }}, '{{ cita.nombre }}')" class="btn-accion rechazar" title="Rechazar">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-gray-500">
+                            <i class="fas fa-calendar-alt text-3xl block mb-2 text-gray-300"></i>
+                            No hay citas registradas
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== MODAL DE RECHAZO ===== -->
+    <div id="modalRechazo" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-[#991547]">
+                    <i class="fas fa-times-circle mr-2"></i> Rechazar Cita
+                </h3>
+                <button onclick="cerrarModalRechazo()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-4">
+                ¿Estás seguro de rechazar la cita de <strong id="nombreRechazo"></strong>?
+            </p>
+            <form id="formRechazo" method="POST" action="{% url 'citas:rechazar_cita' %}">
+                {% csrf_token %}
+                <input type="hidden" name="cita_id" id="citaRechazoId">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Motivo del rechazo *</label>
+                    <textarea name="motivo" id="motivoRechazo" rows="3" 
+                        placeholder="Explica el motivo del rechazo..." required></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="cerrarModalRechazo()" 
+                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-times mr-2"></i> Rechazar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL DE DETALLE ===== -->
+    <div id="modalDetalle" class="modal-overlay">
+        <div class="modal-content max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-[#991547]">
+                    <i class="fas fa-user-circle mr-2"></i> Detalle de Cita
+                </h3>
+                <button onclick="cerrarModalDetalle()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Loading -->
+            <div id="detalleLoading" class="text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-[#991547]"></i>
+                <p class="text-gray-500 mt-2">Cargando información...</p>
+            </div>
+            
+            <!-- Contenido -->
+            <div id="detalleContenido" class="hidden">
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800" id="detalleNombre">-</h4>
+                            <p class="text-sm text-gray-500">
+                                <i class="fas fa-envelope mr-1"></i> <span id="detalleEmail">-</span>
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                <i class="fas fa-phone mr-1"></i> <span id="detalleTelefono">-</span>
+                            </p>
+                        </div>
+                        <div>
+                            <span id="detalleEstado" class="estado-badge">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-gray-50 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 uppercase font-semibold">Fecha</p>
+                        <p class="font-medium" id="detalleFecha">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 uppercase font-semibold">Hora</p>
+                        <p class="font-medium" id="detalleHora">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 uppercase font-semibold">Servicio</p>
+                        <p class="font-medium" id="detalleServicio">-</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 uppercase font-semibold">Municipio</p>
+                        <p class="font-medium" id="detalleMunicipio">-</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-3 mb-4">
+                    <p class="text-xs text-gray-400 uppercase font-semibold">Empresa / Proyecto</p>
+                    <p class="font-medium" id="detalleEmpresa">-</p>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-3 mb-4">
+                    <p class="text-xs text-gray-400 uppercase font-semibold">Motivo de la cita</p>
+                    <p class="text-sm text-gray-700" id="detalleDescripcion">-</p>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-3">
+                    <p class="text-xs text-gray-400 uppercase font-semibold">Fecha de solicitud</p>
+                    <p class="text-sm text-gray-500" id="detalleSolicitud">-</p>
+                </div>
+                
+                <div class="mt-4 flex justify-end gap-3">
+                    <button onclick="cerrarModalDetalle()" 
+                        class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        Cerrar
+                    </button>
+                    <a id="btnVerCitaCompleta" href="#" class="px-4 py-2 bg-[#991547] text-white rounded-lg hover:bg-[#771139] transition">
+                        <i class="fas fa-external-link-alt mr-2"></i> Ver cita completa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard_citas.js' %}"></script>
+{% endblock %}

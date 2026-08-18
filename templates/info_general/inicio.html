@@ -1,0 +1,1301 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Invest Tabasco - Hub Energético y Logístico del Sureste{% endblock %}
+
+{% block content %}
+<!-- ========== HERO SECTION ========== -->
+<section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 slider-container">
+        <div id="heroSlider" class="relative w-full h-full">
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/puerto 2.jpg' %}" alt="Tabasco 1" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/2.png' %}" alt="Tabasco 2" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/3.jpg' %}" alt="Tabasco 3" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/4.jpg' %}" alt="Tabasco 4" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/5.jpg' %}" alt="Tabasco 5" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+            <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+                <img src="{% static 'images/tabasco/6.webp' %}" alt="Tabasco 6" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="absolute bottom-32 left-1/2 transform -translate-x-1/2 flex gap-3 z-20">
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300 active" data-index="0"></button>
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-index="1"></button>
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-index="2"></button>
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-index="3"></button>
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-index="4"></button>
+        <button class="dot w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-index="5"></button>
+    </div>
+    
+     <div class="relative container mx-auto px-4 text-center text-white z-10">
+        <div data-aos="fade-up" data-aos-duration="1000">
+            <h1 class="font-bold leading-tight mb-6">
+                <span class="block text-5xl md:text-7xl lg:text-8xl tracking-[0.15em] font-black text-white drop-shadow-lg">
+                    TABASCO
+                </span>
+                <span class="block text-2xl md:text-4xl lg:text-5xl font-light text-[#C49955] mt-2 drop-shadow-lg">
+                    Invierte en el futuro
+                </span>
+            </h1>
+            <p class="text-lg md:text-xl max-w-4xl mx-auto mb-8 text-white leading-relaxed drop-shadow font-medium">
+                "La combinación más poderosa de <strong class="text-[#D4A555] font-bold text-xl md:text-2xl">agua, tierra, energía y conectividad</strong> en México."
+            </p>
+            
+        
+            <div class="flex flex-wrap justify-center gap-4">
+                
+                <a href="{% url 'info_general:comparativa_municipios' %}" 
+                   class="inline-flex items-center bg-[#991547] hover:bg-[#771139] text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg text-lg">
+                    <i class="fas fa-map-marked-alt mr-2"></i> Comparar municipios
+                </a>
+                
+                <a href="{% url 'ruta_emprendedor:registro_rapido' %}" 
+                class="inline-flex items-center bg-[#C49955] hover:bg-[#b0883a] text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg text-lg">
+                    <i class="fas fa-route mr-2"></i> Ruta del emprendedor
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
+        <div class="w-6 h-10 border-2 border-white rounded-full flex justify-center">
+            <div class="w-1 h-2 bg-white rounded-full mt-2 animate-pulse"></div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========== INDICADORES CLAVE ========== -->
+<section class="indicadores-rojo-textura py-16 border-b-4 border-[#C49955]">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <!-- 1. AGUA -->
+            <div data-aos="fade-up" class="flex flex-col h-full">
+                <div class="text-3xl md:text-4xl font-bold text-[#DDC9A3] mb-2">#1 lugar</div>
+                <p class="text-base uppercase tracking-wider text-white">Disponibilidad de agua dulce</p>
+                <p class="text-lg text-white/80 mt-2">30% del agua superficial de México</p>
+                <p class="text-base text-white/70 mt-2">Sistema Nacional de Información del Agua (SINA)</p>
+            </div>
+            <!-- 2. PETRÓLEO -->
+            <div data-aos="fade-up" data-aos-delay="100" class="flex flex-col h-full">
+                <div class="text-3xl md:text-4xl font-bold text-[#DDC9A3] mb-2">#1 lugar</div>
+                <p class="text-base uppercase tracking-wider text-white">Productor nacional de crudo</p>
+                <p class="text-lg text-white/80 mt-2">{{ 445000|intcomma }} barriles diarios</p>
+                <p class="text-base text-white/70 mt-2">Sistema de Información de Hidrocarburos (SIH)</p>
+            </div>
+            <!-- 3. GAS NATURAL -->
+            <div data-aos="fade-up" data-aos-delay="200" class="flex flex-col h-full">
+                <div class="text-3xl md:text-4xl font-bold text-[#DDC9A3] mb-2">{{ 318|intcomma }} Millones</div>
+                <p class="text-base uppercase tracking-wider text-white">MMPCD de gas natural</p>
+                <p class="text-lg text-white/80 mt-2">Millones de pies cúbicos diarios</p>
+                <p class="text-base text-white/70 mt-2">Sistema de Información de Hidrocarburos (SIH)</p>
+            </div>
+            <!-- 4. HUB LOGÍSTICO -->
+            <div data-aos="fade-up" data-aos-delay="300" class="flex flex-col h-full">
+                <div class="text-3xl md:text-4xl font-bold text-[#DDC9A3] mb-2">{{ 52|intcomma }} Millones</div>
+                <p class="text-sm uppercase tracking-wider text-white">CONSUMIDORES POTENCIALES CONECTADOS</p>
+                <p class="text-sm text-white/80 mt-1">Tabasco es la puerta terrestre de México hacia Centroamérica y el corredor natural hacia Campeche, Yucatán y Quintana Roo.</p>
+                <p class="text-sm text-white/70 mt-1">Fuente oficial del Sistema de la Integración Centroamericana (SICA)</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== VENTAJAS COMPETITIVAS ========== -->
+<section id="ventajas" class="py-20 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-semibold tracking-wider">¿POR QUÉ TABASCO?</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#991547]">
+                Ventajas Competitivas
+            </h2>
+            <p class="text-gray-700 max-w-3xl mx-auto text-lg">Tabasco ofrece una combinación única de recursos naturales, ubicación estratégica y talento humano.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Ventaja 1: Energía -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-t-[#C49955]">
+                <div class="p-6 text-center">
+                    <div class="w-20 h-20 bg-[#DDC9A3]/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-oil-can text-3xl text-[#991547]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-[#3c3c3b]">Capital Energética</h3>
+                    <p class="text-gray-600 text-sm">Líder nacional en producción de petróleo y gas natural. Sede de la Refinería Olmeca.</p>
+                </div>
+            </div>
+            
+            <!-- Ventaja 2: Ubicación -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-t-[#C49955]">
+                <div class="p-6 text-center">
+                    <div class="w-20 h-20 bg-[#DDC9A3]/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-map-marked-alt text-3xl text-[#991547]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-[#3c3c3b]">Conexión Estratégica</h3>
+                    <p class="text-gray-600 text-sm">Puerta de entrada al Corredor Interoceánico del Istmo de Tehuantepec (CIIT) Península de Yucatán y Centroamérica.</p>
+                </div>
+            </div>
+            
+            <!-- Ventaja 3: Agroindustria -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-t-[#C49955]">
+                <div class="p-6 text-center">
+                    <div class="w-20 h-20 bg-[#DDC9A3]/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-seedling text-3xl text-[#991547]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-[#3c3c3b]">Potencial Agroindustrial</h3>
+                    <p class="text-gray-600 text-sm">Clima tropical con producción todo el año. Líder en cacao, palma de aceite y plátano.</p>
+                </div>
+            </div>
+            
+            <!-- Ventaja 4: Talento -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-t-[#C49955]">
+                <div class="p-6 text-center">
+                    <div class="w-20 h-20 bg-[#DDC9A3]/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-user-graduate text-3xl text-[#991547]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-[#3c3c3b]">Talento Especializado</h3>
+                    <p class="text-gray-600 text-sm">Universidades con ingenierías en energía, petroquímica y tecnología. 1.1M de PEA.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== INFRAESTRUCTURA ESTRATÉGICA ========== -->
+<section id="infraestructura" class="infraestructura-textura py-20">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-white font-semibold tracking-wider">CONECTIVIDAD</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-white">Infraestructura Estratégica</h2>
+            <p class="text-white/80 max-w-2xl mx-auto">Tabasco cuenta con una infraestructura de clase mundial que conecta negocios con mercados clave.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Puertos -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center group">
+                <div class="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-[#DDC9A3] group-hover:border-[#C49955] transition">
+                    <img src="{% static 'images/infraestructura/Puerto_de_Dos_Bocas.jpg' %}" alt="Puerto Dos Bocas" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-bold text-lg mb-2 text-[#3c3c3b]">Puertos</h3>
+                <ul class="text-gray-600 text-sm space-y-1">
+                    <li>⚓ Dos Bocas</li>
+                    <li>⚓ Frontera</li>
+                    <li class="text-xs text-gray-400 mt-2">Acceso al Golfo de México</li>
+                </ul>
+            </div>
+            
+            <!-- Aeropuertos -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center group" data-aos="flip-left" data-aos-delay="100">
+                <div class="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-[#DDC9A3] group-hover:border-[#C49955] transition">
+                    <img src="{% static 'images/infraestructura/Aeropuerto_Internacional.jpg' %}" alt="Aeropuerto Internacional" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-bold text-lg mb-2 text-[#3c3c3b]">Aeropuerto Internacional</h3>
+                <ul class="text-gray-600 text-sm space-y-1">
+                    <li>✈️ Carlos Rovirosa Pérez</li>
+                    <li class="text-xs text-gray-400 mt-2">Conexiones nacionales e internacionales</li>
+                </ul>
+            </div>
+            
+            <!-- Ferrocarril -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center group" data-aos="flip-left" data-aos-delay="200">
+                <div class="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-[#DDC9A3] group-hover:border-[#C49955] transition">
+                    <img src="{% static 'images/infraestructura/tren-chontalpa.webp' %}" alt="Tren Chontalpa" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-bold text-lg mb-2 text-[#3c3c3b]">Vías férreas</h3>
+                <ul class="text-gray-600 text-sm space-y-1">
+                    <li>🚂 Tren Chontalpa-Dos Bocas</li>
+                    <li>🚂 Corredor Interoceánico del Istmo de Tehuantepec</li>
+                    <li>🚂 Tren Maya</li>
+                    <li class="text-xs text-gray-400 mt-2">Más de 1,200 km de infraestructura ferroviaria y corredores logísticos en integración regional</li>
+                </ul>
+            </div>
+            
+            <!-- Carreteras -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center group" data-aos="flip-left" data-aos-delay="300">
+                <div class="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-[#DDC9A3] group-hover:border-[#C49955] transition">
+                    <img src="{% static 'images/infraestructura/carretera.png' %}" alt="Carreteras" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-bold text-lg mb-2 text-[#3c3c3b]">Carreteras</h3>
+                <ul class="text-gray-600 text-sm space-y-1">
+                    <li>🛣️ {{ 1256|intcomma }} km de red estatal</li>
+                    <li>🛣️ Conexión con Veracruz, Chiapas y Campeche</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== PROYECTOS ESTRATÉGICOS ========== -->
+<section id="proyectos" class="py-20 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-semibold tracking-wider">MEGAPROYECTOS</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#3c3c3b]">
+                Proyectos que <span class="text-[#991547]">Transforman Tabasco</span>
+            </h2>
+            <p class="text-gray-700 max-w-2xl mx-auto">Inversiones estratégicas que están redefiniendo el futuro económico del estado.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Villahermosa 2030 -->
+            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all border-l-4 border-[#991547]">
+                <div class="p-8">
+                    <div class="flex gap-4">
+                        <img src="{% static 'images/proyectos/2030.png' %}" class="w-20 h-20 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-[#991547]">Villahermosa 2030</h3>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">$6,000 MDP</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">2025-2027</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">Plan Integral</span>
+                            </div>
+                            <ul class="mt-4 space-y-2 text-gray-600 text-sm">
+                                <li>🏛️ Centro de Convenciones: 120,950 m², capacidad para 85,000 personas</li>
+                                <li>🚌 Movilidad Urbana: Autobuses híbridos, 6 rutas, 3 pasos a desnivel, nuevo puente.</li>
+                                <li>💻 Tecnología e Inteligencia: Centro de mando y Control C5</li>
+                            </ul>
+                            <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                                <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">Gobierno de Tabasco</p></div>
+                                <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Infraestructura</p></div>
+                                <div><p class="text-gray-400">INVERSIÓN</p><p class="font-bold text-[#991547]">$6,000 MDP</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tren Chontalpa -->
+            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all border-l-4 border-[#C49955]">
+                <div class="p-8">
+                    <div class="flex gap-4">
+                        <img src="{% static 'images/proyectos/chontalpa-dos-bocas.png' %}" class="w-20 h-20 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-[#991547]">Tren Chontalpa-Dos Bocas</h3>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">39% avance</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">2026</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">Ferroviario</span>
+                            </div>
+                            <ul class="mt-4 space-y-2 text-gray-600 text-sm">
+                                <li>🔗 Recorrido: Conectará la Estación Chontalpa (Ingeniero Roberto Ayala, Huimanguillo) con el Puerto de Dos Bocas (Paraíso), pasando por Cárdenas, Cunduacán y Comalcalco</li>
+                                <li>🚂 Integración con 1,200 km de vía férrea</li>
+                                <li>🌎 Conecta Pacífico y Atlántico</li>
+                            </ul>
+                            <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                                <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SICT / Gobierno Federal</p></div>
+                                <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Logística</p></div>
+                                <div><p class="text-gray-400">AVANCE</p><p class="font-bold text-[#991547]">39%</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tren Maya -->
+            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all border-l-4 border-[#C49955]">
+                <div class="p-8">
+                    <div class="flex gap-4">
+                        <img src="{% static 'images/proyectos/tren maya.webp' %}" class="w-20 h-20 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-[#991547]">Tren Maya</h3>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">Proyección Regional</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">1,554 km</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">5 estados</span>
+                            </div>
+                            <ul class="mt-4 space-y-2 text-gray-600 text-sm">
+                                <li>🚆 Integra Tabasco con Península de Yucatán</li>
+                                <li>🚉 Estaciones: Tenosique, Boca del Cerro, El Triunfo</li>
+                                <li>📦 Comercio y turismo regional</li>
+                            </ul>
+                            <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                                <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">FONATUR / SICT</p></div>
+                                <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Turismo</p></div>
+                                <div><p class="text-gray-400">IMPACTO</p><p class="font-bold text-[#991547]">{{ 2000000|intcomma }} turistas</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Refinería Olmeca -->
+            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all border-l-4 border-[#991547]">
+                <div class="p-8">
+                    <div class="flex gap-4">
+                        <img src="{% static 'images/proyectos/olmeca.webp' %}" class="w-20 h-20 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-[#991547]">Refinería Olmeca</h3>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">Dos Bocas</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">Operación</span>
+                                <span class="px-3 py-1 text-xs rounded-full bg-[#DDC9A3]/30 text-[#991547]">{{ 340000|intcomma }} bpd</span>
+                            </div>
+                            <ul class="mt-4 space-y-2 text-gray-600 text-sm">
+                                <li>🛢️ Centro de refinación estratégico</li>
+                                <li>⛽ Producción: Gasolina, Diésel y Coque</li>
+                                <li>🔗 Conectada al Tren Chontalpa-Dos Bocas</li>
+                            </ul>
+                            <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                                <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">PEMEX / SENER</p></div>
+                                <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Energético</p></div>
+                                <div><p class="text-gray-400">CAPACIDAD</p><p class="font-bold text-[#991547]">{{ 340000|intcomma }} bpd</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== AGROINDUSTRIA ========== -->
+<section id="agroindustria" class="seccion-fondo-cajas py-20">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-semibold tracking-wider">POTENCIAL AGROINDUSTRIAL</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#991547]">
+                Líderes en Producción Agropecuaria
+            </h2>
+            <p class="text-gray-700 max-w-3xl mx-auto text-lg">Tabasco es líder nacional en múltiples productos agropecuarios, respaldado por su clima tropical, agua abundante y tierra fértil que permiten producción durante todo el año.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- 1. CACAO -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/cacao.webp' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Primer lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Cacao</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco produce alrededor de 18,000 toneladas de cacao al año, lo que representa cerca del 64% al 68% de la producción total en México. El estado se mantiene como el líder nacional de este cultivo.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Agricultura</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">{{ 27000|intcomma }} t</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PLÁTANO -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/platano.jpg' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Segundo lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Plátano</h3>
+                    <p class="text-gray-600 text-sm mt-2">El clima tropical de Tabasco permite la producción de plátano durante todo el año, posicionando al estado como líder nacional.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Agricultura</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">{{ 430000|intcomma }} t</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PALMA -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/palma.jpg' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Tercer lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Palma de aceite</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco es uno de los principales productores de palma de aceite en México, concentrando el 31% de la producción nacional.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Agricultura</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">31% Nacional</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. COCO -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/copra.jpg' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Tercer lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Coco y Copra</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco ocupa el tercer lugar nacional en producción de coco y copra, destinadas principalmente a la industria alimentaria.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Agricultura</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">{{ 10500|intcomma }} t</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PIÑA -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/pina.png' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Tercer lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Piña</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco aporta una importante participación nacional en producción de piña, destinada principalmente al mercado fresco.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Agricultura</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">6.2% Nacional</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. GANADERÍA -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/ganaderia.jpeg' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Sexto lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Ganadería</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco posee uno de los mayores inventarios ganaderos del país y destaca por su producción bovina.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">SIAP / SADER</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Pecuario</p></div>
+                        <div><p class="text-gray-400">INVENTARIO</p><p class="font-bold text-[#991547]">{{ 1800000|intcomma }} cabezas</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. ACUACULTURA -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/acuacultura.webp' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Potencial Nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Acuacultura</h3>
+                    <p class="text-gray-600 text-sm mt-2">Con {{ 29800|intcomma }} hectáreas de lagunas costeras, Tabasco tiene un gran potencial en el cultivo de camarón y tilapia.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">CONAPESCA</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Acuícola</p></div>
+                        <div><p class="text-gray-400">POTENCIAL</p><p class="font-bold text-[#991547]">{{ 29800|intcomma }} ha</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. PLANTACIONES -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/forestal.jpeg' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Primer lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Plantaciones Forestales</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco ocupa el primer lugar nacional en extensión de plantaciones forestales comerciales.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">CONAFOR</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Forestal</p></div>
+                        <div><p class="text-gray-400">EXTENSIÓN</p><p class="font-bold text-[#991547]">{{ 63000|intcomma }} ha</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. MADERA -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+                <div class="relative">
+                    <img src="{% static 'images/sectores/madera.webp' %}" class="w-full h-56 object-cover">
+                    <span class="absolute top-3 right-3 bg-[#991547] text-white text-xs px-3 py-1 rounded-full">🏆 Cuarto lugar nacional</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-[#991547]">Producción de Madera</h3>
+                    <p class="text-gray-600 text-sm mt-2">Tabasco se posiciona entre los principales productores forestales del país, especialmente en madera comercial.</p>
+                    <div class="grid grid-cols-3 mt-6 pt-4 border-t text-center text-xs">
+                        <div><p class="text-gray-400">FUENTE</p><p class="font-semibold">CONAFOR</p></div>
+                        <div><p class="text-gray-400">SECTOR</p><p class="font-semibold">Forestal</p></div>
+                        <div><p class="text-gray-400">PRODUCCIÓN</p><p class="font-bold text-[#991547]">{{ 600000|intcomma }} m³</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========== VILLAHERMOSA 2030 ========== -->
+<section id="villahermosa2030" class="py-20 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-semibold tracking-wider">MEGAPROYECTO URBANO</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#991547]">Villahermosa 2030</h2>
+            <p class="text-gray-700 max-w-3xl mx-auto text-lg">La transformación más ambiciosa de la capital tabasqueña. Un plan integral para hacer de Villahermosa una ciudad moderna, competitiva y con mejor calidad de vida.</p>
+        </div>
+
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl bg-black" data-aos="fade-up">
+            <div id="villahermosaSlider" class="relative w-full" style="height: 500px; background: #1a1a1a;">
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/mapa predios.jpg' %}" alt="Mapa de Predios" class="w-full h-full object-contain">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/40"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                        <div class="max-w-2xl">
+                            <span class="inline-block bg-[#D4A555] text-[#991547] px-4 py-1 rounded-full text-sm font-bold mb-4 animate-pulse">
+                                <i class="fas fa-map-marked-alt mr-2"></i> MAPA DE PREDIOS
+                            </span>
+                            <h3 class="text-white text-2xl md:text-4xl font-bold mb-4 drop-shadow-lg">Explora el Mapa de Predios</h3>
+                            <p class="text-gray-200 text-sm md:text-base mb-6">Conoce la ubicación exacta de los terrenos disponibles para inversión dentro del proyecto Villahermosa 2030</p>
+                            <button onclick="abrirMapaPredios(event)" class="inline-flex items-center gap-3 bg-[#D4A555] hover:bg-[#b8923f] text-[#991547] font-bold py-4 px-8 rounded-full text-lg transition-all transform hover:scale-105 shadow-2xl border-4 border-white/30 hover:border-white/60">
+                                <i class="fas fa-map fa-2x"></i>
+                                <span>Ver Mapa de Predios</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <p class="text-gray-400 text-xs mt-4"><i class="fas fa-info-circle mr-1"></i> Haz clic para explorar los predios disponibles</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Slides 1-12 -->
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/01-convenciones1.png' %}" alt="Centro de Convenciones 1" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎯 Nuevo Centro de Convenciones - Vista 1</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Capacidad para 6,000 visitantes en convenciones</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/02-convenciones2.png' %}" alt="Centro de Convenciones 2" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎯 Nuevo Centro de Convenciones - Vista 2</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Dos salas de exposiciones para 5,000 personas</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/03-convenciones3.png' %}" alt="Centro de Convenciones 3" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎯 Nuevo Centro de Convenciones - Vista 3</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Auditorio para 3,500 asistentes</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/04-convenciones4.png' %}" alt="Centro de Convenciones 4" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎯 Nuevo Centro de Convenciones - Vista 4</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Foro Tabasco con capacidad para 85,000 personas</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/05-carrizal1.png' %}" alt="Paseo Tabasco" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🚗 Modernización del Paseo Tabasco</p>
+                        <p class="text-gray-300 text-xs md:text-sm">4.2 km de infraestructura vial renovada</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/06-rc-cruze.png' %}" alt="Paso a desnivel" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🌉 Paso a Desnivel - Bulevar Ruiz Cortines</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Mejorando la conectividad vial de la ciudad</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/07-ruizcortines.png' %}" alt="Bulevar Ruiz Cortines" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🛣️ Bulevar Adolfo Ruiz Cortines</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Vialidad estratégica en modernización</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/08-ruizcortines2.png' %}" alt="Bulevar Ruiz Cortines 2" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🛣️ Bulevar Ruiz Cortines - Ampliación</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Mejorando la movilidad urbana</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/09-prolog-paseo-tab.png' %}" alt="Prolongación Paseo Tabasco" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🚶 Prolongación del Paseo Tabasco</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Integración urbana y espacios públicos</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/10-olmeca2.png' %}" alt="Refinería Olmeca 2" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🛢️ Refinería Olmeca - Vista 2</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Polo energético de clase mundial</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/11-olemca2.png' %}" alt="Refinería Olmeca 3" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🛢️ Refinería Olmeca - Infraestructura</p>
+                        <p class="text-gray-300 text-xs md:text-sm">340,000 barriles diarios de capacidad</p>
+                    </div>
+                </div>
+                <div class="slide-item absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/2030/12-olmeca1.png' %}" alt="Refinería Olmeca 1" class="w-full h-full object-contain">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🛢️ Refinería Olmeca - Vista 1</p>
+                        <p class="text-gray-300 text-xs md:text-sm">Corazón del desarrollo energético de Tabasco</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="prevSlide2030" class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110 z-20 backdrop-blur-sm border border-white/30">
+                <i class="fas fa-chevron-left text-xl"></i>
+            </button>
+            <button id="nextSlide2030" class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110 z-20 backdrop-blur-sm border border-white/30">
+                <i class="fas fa-chevron-right text-xl"></i>
+            </button>
+            <div id="dotsContainer2030" class="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-2 z-20 flex-wrap justify-center px-4"></div>
+            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full z-20 border border-white/20">
+                <span id="slideCounter2030">1</span> / <span id="totalSlides2030">13</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-20">
+                <div id="progressBar2030" class="h-full bg-[#C49955] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de información del proyecto -->
+        <div class="mt-12 bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-gray-100" data-aos="fade-up">
+            <div class="p-6 md:p-8 lg:p-10">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <div class="text-2xl font-bold text-[#991547]">$2,000 MDP</div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Inversión Inicial</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <div class="text-2xl font-bold text-[#991547]">{{ 1500|intcomma }}</div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Empleos Generados</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <div class="text-2xl font-bold text-[#C49955]">{{ 85000|intcomma }}</div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Capacidad Foro Tabasco</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <div class="text-2xl font-bold text-[#C49955]">2030</div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Año de Consolidación</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-[#991547] mb-4 flex items-center gap-3">
+                    <i class="fas fa-cubes text-[#C49955]"></i> Ejes del Proyecto
+                </h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-[#C49955] hover:shadow-md transition">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-building text-[#991547]"></i>
+                            <h4 class="font-bold text-sm">Centro de Convenciones</h4>
+                        </div>
+                        <ul class="text-xs text-gray-600 space-y-1 ml-2 list-disc list-inside">
+                            <li>Capacidad: 6,000 visitantes</li>
+                            <li>Dos salas: 5,000 personas</li>
+                            <li>Auditorio: 3,500 asistentes</li>
+                            <li>Foro Tabasco: 85,000 personas</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-[#C49955] hover:shadow-md transition">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-road text-[#991547]"></i>
+                            <h4 class="font-bold text-sm">Movilidad</h4>
+                        </div>
+                        <ul class="text-xs text-gray-600 space-y-1 ml-2 list-disc list-inside">
+                            <li>4.2 km Paseo Tabasco</li>
+                            <li>Paso a desnivel R. Cortines</li>
+                            <li>33 autobuses híbridos</li>
+                            <li>Conectividad metropolitana</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-[#C49955] hover:shadow-md transition">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-city text-[#991547]"></i>
+                            <h4 class="font-bold text-sm">Desarrollo Urbano</h4>
+                        </div>
+                        <ul class="text-xs text-gray-600 space-y-1 ml-2 list-disc list-inside">
+                            <li>Reordenamiento urbano</li>
+                            <li>Espacios públicos</li>
+                            <li>Rehabilitación vial</li>
+                            <li>Inversión privada</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-[#C49955] hover:shadow-md transition">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-gavel text-[#991547]"></i>
+                            <h4 class="font-bold text-sm">Marco Legal</h4>
+                        </div>
+                        <ul class="text-xs text-gray-600 space-y-1 ml-2 list-disc list-inside">
+                            <li>Marco jurídico específico</li>
+                            <li>Planeación financiera</li>
+                            <li>Responsabilidad presupuestal</li>
+                            <li>Plan de Desarrollo Urbano</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-[#991547] mb-4 flex items-center gap-3">
+                    <i class="fas fa-timeline text-[#C49955]"></i> Cronología
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
+                        <span class="block text-xs text-gray-400">JUN 2025</span>
+                        <p class="text-sm font-semibold text-[#991547]">Anuncio Inicial</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
+                        <span class="block text-xs text-gray-400">JUL 2025</span>
+                        <p class="text-sm font-semibold text-[#991547]">Presentación Oficial</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
+                        <span class="block text-xs text-gray-400">FEB 2026</span>
+                        <p class="text-sm font-semibold text-[#C49955]">Primera Piedra</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
+                        <span class="block text-xs text-gray-400">MAY 2026</span>
+                        <p class="text-sm font-semibold text-[#991547]">Avances Jurídicos</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-4 border-t border-gray-200">
+                    <a href="https://tabasco.gob.mx/comunicados/proyecto-villahermosa-2030-convertira-la-capital-de-tabasco-en-un-sitio-de-desarrollo" target="_blank" class="bg-[#991547] hover:bg-[#771139] text-white px-5 py-2 rounded-full text-sm font-semibold transition shadow-md hover:shadow-lg">
+                        <i class="fas fa-newspaper mr-2"></i> Comunicado Oficial
+                    </a>
+                    <a href="https://tabasco.gob.mx/comunicados/avanza-proyecto-de-villahermosa-2030-bajo-un-marco-juridico-solido-responsabilidad" target="_blank" class="bg-[#C49955] hover:bg-[#b0883a] text-[#991547] px-5 py-2 rounded-full text-sm font-semibold transition shadow-md hover:shadow-lg">
+                        <i class="fas fa-file-alt mr-2"></i> Avances 2026
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=j-frzLQnXTE" target="_blank" class="border-2 border-[#991547] text-[#991547] hover:bg-[#991547] hover:text-white px-5 py-2 rounded-full text-sm font-semibold transition">
+                        <i class="fab fa-youtube mr-2"></i> Video Oficial
+                    </a>
+                    <a href="https://tabasco.gob.mx/programa-municipal-de-desarrollo-urbano-de-centro" target="_blank" class="border-2 border-gray-300 text-gray-600 hover:bg-gray-100 px-5 py-2 rounded-full text-sm font-semibold transition">
+                        <i class="fas fa-map mr-2"></i> Plan de Desarrollo
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-xs text-gray-400">
+            Fuentes: Gobierno del Estado de Tabasco, Ayuntamiento de Centro, SICT, PEMEX, SENER, CONAFOR, SIAP/SADER.
+        </div>
+    </div>
+</section>
+
+<!-- ========== POLOS DE INVERSIÓN ========== -->
+<section id="polos" class="py-20 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-14" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-bold tracking-widest text-sm">ATRACCIÓN DE INVERSIÓN</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#991547]">Polos de Desarrollo Económico</h2>
+            <p class="max-w-4xl mx-auto text-gray-700 text-lg leading-relaxed">Tabasco fortalece su posición estratégica en el sureste mexicano mediante nuevos esquemas de desarrollo productivo que integran infraestructura, conectividad, inversión privada y generación de empleo.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-12" data-aos="fade-up">
+            <div class="grid md:grid-cols-2 gap-10 items-center">
+                <div>
+                    <div class="flex items-center gap-4 mb-5">
+                        <div class="w-16 h-16 bg-[#991547] rounded-full flex items-center justify-center text-white">
+                            <i class="fas fa-city text-3xl"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold text-[#991547]">PODEBI y PODECOBI</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-5">Los Polos de Desarrollo para el Bienestar (PODEBI) y los Polos de Desarrollo Económico para el Bienestar (PODECOBI) son instrumentos estratégicos para concentrar esfuerzos públicos y privados destinados a impulsar actividades productivas, atraer inversión y fortalecer el desarrollo regional.</p>
+                    <p class="text-gray-600 leading-relaxed">Estos espacios buscan generar condiciones competitivas para nuevas empresas mediante infraestructura, conectividad, facilidades administrativas e incentivos que permitan incrementar la productividad y crear empleos.</p>
+                </div>
+                <div class="bg-gray-100 rounded-2xl p-8">
+                    <h4 class="text-xl font-bold text-[#991547] mb-5">Beneficios para Tabasco</h4>
+                    <ul class="space-y-4 text-gray-700">
+                        <li><i class="fas fa-check-circle text-[#C49955] mr-2"></i> Atracción de inversión nacional e internacional.</li>
+                        <li><i class="fas fa-check-circle text-[#C49955] mr-2"></i> Impulso a nuevas cadenas productivas.</li>
+                        <li><i class="fas fa-check-circle text-[#C49955] mr-2"></i> Mayor competitividad logística del estado.</li>
+                        <li><i class="fas fa-check-circle text-[#C49955] mr-2"></i> Generación de empleo y desarrollo económico regional.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-t-8 border-[#991547]" data-aos="fade-up">
+                <div class="p-8">
+                    <div class="flex items-center gap-4 mb-5">
+                        <div class="bg-[#991547] text-white rounded-full w-14 h-14 flex items-center justify-center">
+                            <i class="fas fa-train text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-[#991547]">PODEBI Teapa</h3>
+                            <span class="text-xs font-bold bg-[#DDC9A3]/30 text-[#991547] px-3 py-1 rounded-full">POLO DE DESARROLLO PARA EL BIENESTAR</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">Teapa representa el polo estratégico de Tabasco vinculado al Corredor Interoceánico del Istmo de Tehuantepec, fortaleciendo la conexión ferroviaria y logística del sureste mexicano.</p>
+                    <div class="mt-6 flex items-center gap-3 text-[#991547] font-semibold">
+                        <i class="fas fa-link"></i>
+                        <span>Conectividad e infraestructura para inversión</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-t-8 border-[#C49955]" data-aos="fade-up" data-aos-delay="100">
+                <div class="p-8">
+                    <div class="flex items-center gap-4 mb-5">
+                        <div class="bg-[#C49955] text-[#991547] rounded-full w-14 h-14 flex items-center justify-center">
+                            <i class="fas fa-industry text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-[#991547]">PODECOBI Tabasco</h3>
+                            <span class="text-xs font-bold bg-[#DDC9A3]/30 text-[#991547] px-3 py-1 rounded-full">ESTRATEGIA DE DESARROLLO ECONÓMICO</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">Los Polos de Desarrollo Económico para el Bienestar representan una estrategia para impulsar zonas con potencial productivo, promoviendo inversión, innovación y crecimiento económico con enfoque regional.</p>
+                    <div class="mt-6 flex items-center gap-3 text-[#991547] font-semibold">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Nuevas oportunidades para empresas e inversionistas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CIERRE CON TEXTURA ROJA AL 60% ===== -->
+        <div class="mt-12 text-center text-white rounded-3xl p-8 seccion-polos-cierre" data-aos="fade-up">
+            <h3 class="text-2xl md:text-3xl font-bold mb-3">Tabasco, plataforma estratégica para la inversión</h3>
+            <p class="max-w-3xl mx-auto text-white/90">A través de los Polos de Desarrollo Económico para el Bienestar, el estado fortalece su capacidad para recibir proyectos productivos, integrar cadenas de valor y consolidarse como un punto estratégico del sureste mexicano.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FERIA TABASCO ========== -->
+<section id="feria" class="py-20 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <span class="text-[#3c3c3b] font-semibold tracking-wider">La capital del Espectáculo del Sureste</span>
+            <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-4 text-[#991547]">Feria Tabasco</h2>
+            <p class="text-gray-700 max-w-3xl mx-auto text-lg">La mejor feria del sureste mexicano. El evento que proyecta la identidad y el potencial económico de Tabasco a nivel nacional e internacional.</p>
+        </div>
+
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl bg-black mb-12" data-aos="fade-up">
+            <div id="feriaSlider" class="relative w-full" style="height: 550px; background: #1a1a1a;">
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/1.jpg' %}" alt="Foro Tabasco" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🏟️ Foro Tabasco - Capacidad para más de 15,000 asistentes</p>
+                    </div>
+                </div>
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/6.jpg' %}" alt="Foro Tabasco - Récord" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎡 Récord de asistencia: 2.3 millones de personas en la última edición</p>
+                    </div>
+                </div>
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/7.jpg' %}" alt="Carros Alegóricos" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎠 Más de 1,000,000 de espectadores</p>
+                    </div>
+                </div>
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/8.jpg' %}" alt="Flor de Tabasco" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">👑 Elección de la Flor de Tabasco - 17 Embajadoras que representan a cada municipio</p>
+                    </div>
+                </div>
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/14.jpg' %}" alt="Foro Tabasco - Escenario" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🎤 Más de 20 conciertos en una sola edición de la feria</p>
+                    </div>
+                </div>
+                <div class="slide-feria absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out flex items-center justify-center bg-black">
+                    <img src="{% static 'images/feria/feria.webp' %}" alt="Feria Tabasco" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+                        <p class="text-white text-sm md:text-base font-semibold">🏆 La mejor feria del sureste mexicano - Edición 2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="prevSlideFeria" class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110 z-20 backdrop-blur-sm border border-white/30">
+                <i class="fas fa-chevron-left text-xl"></i>
+            </button>
+            <button id="nextSlideFeria" class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110 z-20 backdrop-blur-sm border border-white/30">
+                <i class="fas fa-chevron-right text-xl"></i>
+            </button>
+            <div id="dotsContainerFeria" class="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-2 z-20 flex-wrap justify-center px-4"></div>
+            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full z-20 border border-white/20">
+                <span id="slideCounterFeria">1</span> / <span id="totalSlidesFeria">6</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-20">
+                <div id="progressBarFeria" class="h-full bg-[#C49955] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-gray-100" data-aos="fade-up">
+            <div class="p-6 md:p-8 lg:p-10">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <ul class="space-y-3 text-gray-600">
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-users text-[#991547] mt-1"></i>
+                                <span><strong>Más de 2.5 millones de visitantes</strong> en la edición 2026, consolidándose como el evento más importante del sureste mexicano.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-money-bill-wave text-[#C49955] mt-1"></i>
+                                <span><strong>Derrama económica superior a 1,900 millones de pesos</strong>, impulsando el comercio local y regional.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-music text-[#991547] mt-1"></i>
+                                <span><strong>Artistas internacionales de talla mundial</strong> como Enrique Iglesias, Los Tigres del Norte y Grupo Frontera en conciertos gratuitos.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-calendar-alt text-[#C49955] mt-1"></i>
+                                <span><strong>10 días de feria</strong> del 1 al 10 de mayo, con eventos de preferia que incluyen la Imposición de Bandas y la Elección de la Flor de Tabasco.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-flag-checkered text-[#C49955] mt-1"></i>
+                                <span><strong>Más de 540 mil asistentes</strong> al Foro Tabasco, con más de 90 presentaciones artísticas de los 17 municipios.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-crown text-[#C49955] mt-1"></i>
+                                <span><strong>Elección de la Flor de Tabasco</strong> con 17 embajadoras que representan a cada municipio, un certamen con más de 70 años de tradición.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-store text-[#991547] mt-1"></i>
+                                <span><strong>Más de 980 expositores</strong>, de los cuales más del 80% son tabasqueños, fortaleciendo la economía local.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-globe-americas text-[#C49955] mt-1"></i>
+                                <span><strong>Proyección nacional e internacional</strong> posicionando a Tabasco como un destino turístico y de espectáculos de primer nivel.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg text-[#991547] mb-4">Lo que encontrarás en la Feria Tabasco</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-utensils text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Gastronomía</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-palette text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Artesanías</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-music text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Música y Danza</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-seedling text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Agroindustria</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-handshake text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Negocios</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100 hover:shadow-md transition hover:-translate-y-1">
+                                <div class="w-12 h-12 bg-[#991547]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                                    <i class="fas fa-ticket-alt text-xl text-[#991547]"></i>
+                                </div>
+                                <p class="text-sm font-semibold">Espectáculos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-6 mt-6 border-t border-gray-200">
+                    <a href="https://feria.tabasco.gob.mx/" class="bg-[#991547] hover:bg-[#771139] text-white px-6 py-2 rounded-full text-sm font-semibold transition shadow-md hover:shadow-lg">
+                        <i class="fas fa-calendar-alt mr-2"></i> Próxima Edición
+                    </a>
+                    <a href="https://sigef.tabasco.gob.mx/" class="bg-[#C49955] hover:bg-[#b0883a] text-[#991547] px-6 py-2 rounded-full text-sm font-semibold transition shadow-md hover:shadow-lg">
+                        <i class="fas fa-ticket-alt mr-2"></i> Comercialización de Espacios
+                    </a>
+                    <a href="https://feria.tabasco.gob.mx/" class="border-2 border-[#991547] text-[#991547] hover:bg-[#991547] hover:text-white px-6 py-2 rounded-full text-sm font-semibold transition">
+                        <i class="fas fa-info-circle mr-2"></i> Más Información
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-xs text-gray-400">
+            Fuentes: Gobierno del Estado de Tabasco, Secretaría de Cultura, Secretaría de Turismo, Ayuntamiento de Centro.
+        </div>
+    </div>
+</section>
+
+
+<!-- ========== CTA FINAL ========== -->
+<section class="py-16 seccion-fondo-cajas">
+    <div class="container mx-auto px-4 relative z-10 max-w-5xl">
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-10 md:p-14 text-center border border-gray-100/20" data-aos="fade-up">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#3c3c3b]">
+                Descubre las oportunidades de 
+                <span class="text-[#991547]">inversión en Tabasco</span>
+            </h2>
+            <p class="text-gray-700 max-w-3xl mx-auto mb-8 text-lg leading-relaxed">
+                Explora las ventajas competitivas de nuestros municipios, identifica oportunidades estratégicas y conoce la ruta para desarrollar tu proyecto empresarial en Tabasco.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{% url 'info_general:comparativa_municipios' %}" 
+                   class="inline-flex items-center bg-[#991547] hover:bg-[#771139] text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg text-lg">
+                    <i class="fas fa-map-marked-alt mr-2"></i> Comparar municipios
+                </a>
+                <a href="{% url 'ruta_emprendedor:registro_rapido' %}" 
+                   class="inline-flex items-center bg-[#C49955] hover:bg-[#b0883a] text-[#991547] font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg text-lg">
+                    <i class="fas fa-route mr-2"></i> Ruta del emprendedor
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ========== HERO SLIDER ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        let currentSlide = 0;
+        let slideInterval;
+
+        function goToSlide(index) {
+            slides.forEach(slide => {
+                slide.classList.remove('opacity-100');
+                slide.classList.add('opacity-0');
+            });
+            dots.forEach(dot => {
+                dot.classList.remove('bg-white');
+                dot.classList.add('bg-white/50');
+            });
+            slides[index].classList.remove('opacity-0');
+            slides[index].classList.add('opacity-100');
+            dots[index].classList.remove('bg-white/50');
+            dots[index].classList.add('bg-white');
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            let next = (currentSlide + 1) % slides.length;
+            goToSlide(next);
+        }
+
+        function startSlider() {
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        function stopSlider() {
+            clearInterval(slideInterval);
+        }
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', function() {
+                stopSlider();
+                goToSlide(index);
+                startSlider();
+            });
+        });
+
+        const sliderContainer = document.querySelector('.slider-container');
+        if (sliderContainer) {
+            sliderContainer.addEventListener('mouseenter', stopSlider);
+            sliderContainer.addEventListener('mouseleave', startSlider);
+        }
+
+        goToSlide(0);
+        startSlider();
+
+        // ========== VILLAHERMOSA SLIDER ==========
+        const vhSlider = document.getElementById('villahermosaSlider');
+        if (vhSlider) {
+            const vhSlides = vhSlider.querySelectorAll('.slide-item');
+            const vhTotal = vhSlides.length;
+            let vhCurrent = 0;
+            let vhInterval;
+
+            const vhDotsContainer = document.getElementById('dotsContainer2030');
+            if (vhDotsContainer) {
+                vhSlides.forEach((_, index) => {
+                    const dot = document.createElement('button');
+                    dot.className = `w-3 h-3 rounded-full transition-all duration-300 ${index === 0 ? 'bg-[#D4A555] w-6' : 'bg-white/50 hover:bg-white/80'}`;
+                    dot.dataset.index = index;
+                    dot.addEventListener('click', () => {
+                        clearInterval(vhInterval);
+                        goToVhSlide(index);
+                        vhInterval = setInterval(nextVhSlide, 3000);
+                    });
+                    vhDotsContainer.appendChild(dot);
+                });
+            }
+
+            const vhCounter = document.getElementById('slideCounter2030');
+            const vhTotalSpan = document.getElementById('totalSlides2030');
+            if (vhTotalSpan) vhTotalSpan.textContent = vhTotal;
+            const vhProgress = document.getElementById('progressBar2030');
+
+            function goToVhSlide(index) {
+                if (index < 0) index = vhTotal - 1;
+                if (index >= vhTotal) index = 0;
+                vhSlides.forEach(slide => {
+                    slide.classList.remove('opacity-100');
+                    slide.classList.add('opacity-0');
+                });
+                vhSlides[index].classList.remove('opacity-0');
+                vhSlides[index].classList.add('opacity-100');
+                const dots = vhDotsContainer?.querySelectorAll('button') || [];
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.className = 'w-6 h-3 rounded-full bg-[#D4A555] transition-all duration-300';
+                    } else {
+                        dot.className = 'w-3 h-3 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300';
+                    }
+                });
+                if (vhCounter) vhCounter.textContent = index + 1;
+                if (vhProgress) vhProgress.style.width = ((index + 1) / vhTotal * 100) + '%';
+                vhCurrent = index;
+            }
+
+            function nextVhSlide() { goToVhSlide(vhCurrent + 1); }
+            function prevVhSlide() { goToVhSlide(vhCurrent - 1); }
+
+            document.getElementById('prevSlide2030')?.addEventListener('click', () => {
+                clearInterval(vhInterval);
+                prevVhSlide();
+                vhInterval = setInterval(nextVhSlide, 3000);
+            });
+            document.getElementById('nextSlide2030')?.addEventListener('click', () => {
+                clearInterval(vhInterval);
+                nextVhSlide();
+                vhInterval = setInterval(nextVhSlide, 3000);
+            });
+
+            goToVhSlide(0);
+            vhInterval = setInterval(nextVhSlide, 3000);
+        }
+
+        // ========== FERIA SLIDER ==========
+        const feriaSlider = document.getElementById('feriaSlider');
+        if (feriaSlider) {
+            const feriaSlides = feriaSlider.querySelectorAll('.slide-feria');
+            const feriaTotal = feriaSlides.length;
+            let feriaCurrent = 0;
+            let feriaInterval;
+
+            const feriaDotsContainer = document.getElementById('dotsContainerFeria');
+            if (feriaDotsContainer) {
+                feriaSlides.forEach((_, index) => {
+                    const dot = document.createElement('button');
+                    dot.className = `w-3 h-3 rounded-full transition-all duration-300 ${index === 0 ? 'bg-[#D4A555] w-6' : 'bg-white/50 hover:bg-white/80'}`;
+                    dot.dataset.index = index;
+                    dot.addEventListener('click', () => {
+                        clearInterval(feriaInterval);
+                        goToFeriaSlide(index);
+                        feriaInterval = setInterval(nextFeriaSlide, 3000);
+                    });
+                    feriaDotsContainer.appendChild(dot);
+                });
+            }
+
+            const feriaCounter = document.getElementById('slideCounterFeria');
+            const feriaTotalSpan = document.getElementById('totalSlidesFeria');
+            if (feriaTotalSpan) feriaTotalSpan.textContent = feriaTotal;
+            const feriaProgress = document.getElementById('progressBarFeria');
+
+            function goToFeriaSlide(index) {
+                if (index < 0) index = feriaTotal - 1;
+                if (index >= feriaTotal) index = 0;
+                feriaSlides.forEach(slide => {
+                    slide.classList.remove('opacity-100');
+                    slide.classList.add('opacity-0');
+                });
+                feriaSlides[index].classList.remove('opacity-0');
+                feriaSlides[index].classList.add('opacity-100');
+                const dots = feriaDotsContainer?.querySelectorAll('button') || [];
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.className = 'w-6 h-3 rounded-full bg-[#D4A555] transition-all duration-300';
+                    } else {
+                        dot.className = 'w-3 h-3 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300';
+                    }
+                });
+                if (feriaCounter) feriaCounter.textContent = index + 1;
+                if (feriaProgress) feriaProgress.style.width = ((index + 1) / feriaTotal * 100) + '%';
+                feriaCurrent = index;
+            }
+
+            function nextFeriaSlide() { goToFeriaSlide(feriaCurrent + 1); }
+            function prevFeriaSlide() { goToFeriaSlide(feriaCurrent - 1); }
+
+            document.getElementById('prevSlideFeria')?.addEventListener('click', () => {
+                clearInterval(feriaInterval);
+                prevFeriaSlide();
+                feriaInterval = setInterval(nextFeriaSlide, 3000);
+            });
+            document.getElementById('nextSlideFeria')?.addEventListener('click', () => {
+                clearInterval(feriaInterval);
+                nextFeriaSlide();
+                feriaInterval = setInterval(nextFeriaSlide, 3000);
+            });
+
+            goToFeriaSlide(0);
+            feriaInterval = setInterval(nextFeriaSlide, 3000);
+        }
+    });
+
+    // ========== MAPA PREDIOS ==========
+    window.abrirMapaPredios = function(event) {
+        if (event) event.preventDefault();
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4';
+        modal.style.backdropFilter = 'blur(8px)';
+        modal.id = 'mapaModal';
+        modal.innerHTML = `
+            <div class="relative max-w-6xl w-full max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl">
+                <button onclick="cerrarMapaPredios()" class="absolute top-4 right-4 bg-[#991547] hover:bg-[#771139] text-white w-12 h-12 rounded-full flex items-center justify-center z-10 shadow-lg border-2 border-white/50 transition hover:scale-110">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <div class="p-4 bg-[#991547] text-white">
+                    <h3 class="text-xl font-bold text-center"><i class="fas fa-map-marked-alt mr-2"></i> Mapa de Predios - Villahermosa 2030</h3>
+                </div>
+                <div class="p-4 bg-gray-100" style="height: calc(90vh - 120px);">
+                    <img src="{% static 'images/2030/mapa predios.jpg' %}" alt="Mapa de Predios" class="w-full h-full object-contain rounded-lg">
+                </div>
+                <div class="p-3 bg-gray-50 border-t text-center text-xs text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i> Fuente: Gobierno del Estado de Tabasco - Proyecto Villahermosa 2030
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') cerrarMapaPredios();
+        });
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) cerrarMapaPredios();
+        });
+    };
+
+    window.cerrarMapaPredios = function() {
+        const modal = document.getElementById('mapaModal');
+        if (modal) {
+            modal.style.opacity = '0';
+            modal.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                if (modal.parentNode) modal.parentNode.removeChild(modal);
+            }, 300);
+        }
+    };
+</script>
+{% endblock %}

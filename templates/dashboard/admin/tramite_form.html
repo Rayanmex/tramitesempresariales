@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if tramite %}Editar{% else %}Nuevo{% endif %} Trámite{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+    .form-section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #991547;
+    }
+    .form-section-title i {
+        color: #991547;
+        margin-right: 0.5rem;
+    }
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+    .checkbox-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+    .checkbox-group input[type="checkbox"] {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: #991547;
+        cursor: pointer;
+    }
+    .help-text {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+    .field-required {
+        color: #dc2626;
+        margin-left: 0.25rem;
+    }
+    .btn-save {
+        background: linear-gradient(90deg, #991547 0%, #771139 100%);
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .btn-save:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(153, 21, 71, 0.3);
+    }
+    .btn-cancel {
+        background: #e5e7eb;
+        color: #374151;
+        padding: 0.75rem 2rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-cancel:hover {
+        background: #d1d5db;
+        text-decoration: none;
+        color: #374151;
+    }
+    .btn-view {
+        background: #f3f4f6;
+        color: #374151;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid #d1d5db;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-view:hover {
+        background: #e5e7eb;
+        text-decoration: none;
+        color: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl pt-20 md:pt-24 lg:pt-28">
+    <h1 class="text-3xl font-bold text-[#991547] mb-6">
+        <i class="fas fa-edit mr-3"></i> 
+        {% if tramite %}Editar{% else %}Nuevo{% endif %} Trámite
+    </h1>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700 border border-green-200{% else %}bg-red-100 text-red-700 border border-red-200{% endif %}">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} mr-2"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="bg-white rounded-xl shadow-md p-6">
+        <form method="POST" id="tramite-form">
+            {% csrf_token %}
+
+            <!-- ======================================== -->
+            <!-- IDENTIFICACIÓN BÁSICA -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-id-card"></i> Identificación Básica
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Clave <span class="field-required">*</span>
+                        </label>
+                        <input type="text" name="homoclave" value="{{ tramite.homoclave|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Nombre <span class="field-required">*</span>
+                        </label>
+                        <input type="text" name="nombre" value="{{ tramite.nombre|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Descripción</label>
+                        <textarea name="descripcion" rows="3" 
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">{{ tramite.descripcion|default:'' }}</textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Descripción Ciudadana</label>
+                        <textarea name="descripcion_ciudadana" rows="2" 
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">{{ tramite.descripcion_ciudadana|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- CLASIFICACIÓN JERÁRQUICA -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-sitemap"></i> Clasificación Jerárquica
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nivel de Gobierno <span class="field-required">*</span></label>
+                        <select name="nivel_gobierno" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none bg-white">
+                            <option value="federal" {% if tramite.nivel_gobierno == 'federal' %}selected{% endif %}>🇲🇽 Federal</option>
+                            <option value="estatal" {% if tramite.nivel_gobierno == 'estatal' %}selected{% endif %}>🏛️ Estatal</option>
+                            <option value="municipal" {% if tramite.nivel_gobierno == 'municipal' %}selected{% endif %}>🏙️ Municipal</option>
+                        </select>
+                    </div>
+                    <div id="municipio-container">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Municipio</label>
+                        <input type="text" name="municipio" value="{{ tramite.municipio|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                        <p class="help-text">Solo aplica para trámites municipales</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Entidad</label>
+                        <input type="text" name="entidad" value="{{ tramite.entidad|default:'Tabasco' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Dependencia <span class="field-required">*</span></label>
+                        <input type="text" name="dependencia" value="{{ tramite.dependencia|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Unidad Administrativa</label>
+                        <input type="text" name="unidad_administrativa" value="{{ tramite.unidad_administrativa|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Siglas Dependencia</label>
+                        <input type="text" name="siglas_dependencia" value="{{ tramite.siglas_dependencia|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- CONTACTO (TELÉFONO Y DIRECCIÓN) -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-phone"></i> Contacto
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Teléfono</label>
+                        <input type="text" name="telefono" value="{{ tramite.telefono|default:'' }}" 
+                               placeholder="Ej: 993 123 4567" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                        <p class="help-text">Número de teléfono de contacto para este trámite</p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Dirección</label>
+                        <textarea name="direccion" rows="2" 
+                                  placeholder="Ej: Av. Paseo Tabasco No. 1401 Col. Tabasco 2000 CP. 86035 Centro Tab."
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">{{ tramite.direccion|default:'' }}</textarea>
+                        <p class="help-text">Dirección física donde se realiza el trámite</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- TIPO Y SECTOR -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-tags"></i> Tipo y Sector
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Trámite <span class="field-required">*</span></label>
+                        <select name="tipo_tramite" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none bg-white">
+                            <option value="constitucion" {% if tramite.tipo_tramite == 'constitucion' %}selected{% endif %}>Constitución de empresa</option>
+                            <option value="operacion" {% if tramite.tipo_tramite == 'operacion' %}selected{% endif %}>Operación y funcionamiento</option>
+                            <option value="ambiental" {% if tramite.tipo_tramite == 'ambiental' %}selected{% endif %}>Ambiental</option>
+                            <option value="construccion" {% if tramite.tipo_tramite == 'construccion' %}selected{% endif %}>Construcción y uso de suelo</option>
+                            <option value="salud" {% if tramite.tipo_tramite == 'salud' %}selected{% endif %}>Salud y protección civil</option>
+                            <option value="fiscal" {% if tramite.tipo_tramite == 'fiscal' %}selected{% endif %}>Fiscal y tributario</option>
+                            <option value="laboral" {% if tramite.tipo_tramite == 'laboral' %}selected{% endif %}>Laboral</option>
+                            <option value="comercio" {% if tramite.tipo_tramite == 'comercio' %}selected{% endif %}>Comercio exterior</option>
+                            <option value="propiedad" {% if tramite.tipo_tramite == 'propiedad' %}selected{% endif %}>Propiedad intelectual</option>
+                            <option value="seguridad" {% if tramite.tipo_tramite == 'seguridad' %}selected{% endif %}>Seguridad</option>
+                            <option value="educacion" {% if tramite.tipo_tramite == 'educacion' %}selected{% endif %}>Educación y certificación</option>
+                            <option value="social" {% if tramite.tipo_tramite == 'social' %}selected{% endif %}>Social</option>
+                            <option value="convenio" {% if tramite.tipo_tramite == 'convenio' %}selected{% endif %}>Convenio</option>
+                            <option value="examen" {% if tramite.tipo_tramite == 'examen' %}selected{% endif %}>Examen</option>
+                            <option value="certificacion" {% if tramite.tipo_tramite == 'certificacion' %}selected{% endif %}>Certificación</option>
+                            <option value="inscripcion" {% if tramite.tipo_tramite == 'inscripcion' %}selected{% endif %}>Inscripción</option>
+                            <option value="asesoria" {% if tramite.tipo_tramite == 'asesoria' %}selected{% endif %}>Asesoría</option>
+                            <option value="otros" {% if tramite.tipo_tramite == 'otros' %}selected{% endif %}>Otros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Persona</label>
+                        <select name="tipo_persona" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none bg-white">
+                            <option value="fisica" {% if tramite.tipo_persona == 'fisica' %}selected{% endif %}>Persona Física</option>
+                            <option value="moral" {% if tramite.tipo_persona == 'moral' %}selected{% endif %}>Persona Moral</option>
+                            <option value="ambos" {% if tramite.tipo_persona == 'ambos' %}selected{% endif %}>Ambos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Quién Solicita</label>
+                        <input type="text" name="quien_solicita" value="{{ tramite.quien_solicita|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Etapa Empresa</label>
+                        <select name="etapa_empresa" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none bg-white">
+                            <option value="idea" {% if tramite.etapa_empresa == 'idea' %}selected{% endif %}>Idea / Planeación</option>
+                            <option value="constitucion" {% if tramite.etapa_empresa == 'constitucion' %}selected{% endif %}>Constitución legal</option>
+                            <option value="operacion" {% if tramite.etapa_empresa == 'operacion' %}selected{% endif %}>En operación</option>
+                            <option value="expansion" {% if tramite.etapa_empresa == 'expansion' %}selected{% endif %}>Expansión</option>
+                            <option value="ninguna" {% if tramite.etapa_empresa == 'ninguna' %}selected{% endif %}>Ninguna de las anteriores</option>
+                            <option value="cualquier" {% if tramite.etapa_empresa == 'cualquier' %}selected{% endif %}>Cualquier etapa</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- URL DEL TRÁMITE Y RECURSOS ONLINE -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-link"></i> Recursos Online
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">URL del Trámite</label>
+                        <input type="url" name="url_tramite" value="{{ tramite.url_tramite|default:'' }}" 
+                               placeholder="https://tramites.gob.mx/tramite/..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                        <p class="help-text">Enlace directo para realizar el trámite en línea</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">URL de Formatos</label>
+                        <input type="url" name="formatos_url" value="{{ tramite.formatos_url|default:'' }}" 
+                               placeholder="https://..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">URL del Proceso</label>
+                        <input type="url" name="proceso_url" value="{{ tramite.proceso_url|default:'' }}" 
+                               placeholder="https://..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">URL del Tabulador</label>
+                        <input type="url" name="tabulador_url" value="{{ tramite.tabulador_url|default:'' }}" 
+                               placeholder="https://..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Liga de Descarga</label>
+                        <input type="url" name="liga_descarga" value="{{ tramite.liga_descarga|default:'' }}" 
+                               placeholder="https://..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- COSTOS -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-coins"></i> Costos
+                </div>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="tiene_costo" id="tiene_costo" {% if tramite.tiene_costo %}checked{% endif %} class="w-4 h-4 accent-[#991547]">
+                        <label for="tiene_costo" class="text-sm font-medium">Tiene costo</label>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Costo promedio</label>
+                        <input type="number" step="0.01" name="costo_promedio" value="{{ tramite.costo_promedio|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Moneda</label>
+                        <input type="text" name="moneda" value="{{ tramite.moneda|default:'MXN' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- CANALES Y DIGITALIZACIÓN -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-laptop"></i> Canales y Digitalización
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Canales de Atención</label>
+                        <input type="text" name="canales_atencion" value="{{ tramite.canales_atencion|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Lugar de Atención</label>
+                        <input type="text" name="lugar_atencion" value="{{ tramite.lugar_atencion|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Horario de Atención</label>
+                        <input type="text" name="horario_atencion" value="{{ tramite.horario_atencion|default:'' }}" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Porcentaje Digital</label>
+                        <input type="number" name="porcentaje_digital" value="{{ tramite.porcentaje_digital|default:'0' }}" 
+                               min="0" max="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="es_en_linea" {% if tramite.es_en_linea %}checked{% endif %} class="w-4 h-4 accent-[#991547]">
+                            <span class="text-sm font-medium">En línea</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="es_presencial" {% if tramite.es_presencial %}checked{% endif %} class="w-4 h-4 accent-[#991547]">
+                            <span class="text-sm font-medium">Presencial</span>
+                        </label>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Capacidades Digitales</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="permite_agendar_cita" {% if tramite.permite_agendar_cita %}checked{% endif %}> Agendar cita</label>
+                            <label><input type="checkbox" name="descarga_formatos" {% if tramite.descarga_formatos %}checked{% endif %}> Descarga formatos</label>
+                            <label><input type="checkbox" name="cargar_documentos" {% if tramite.cargar_documentos %}checked{% endif %}> Cargar documentos</label>
+                            <label><input type="checkbox" name="dar_seguimiento_linea" {% if tramite.dar_seguimiento_linea %}checked{% endif %}> Seguimiento en línea</label>
+                            <label><input type="checkbox" name="firma_electronica" {% if tramite.firma_electronica %}checked{% endif %}> Firma electrónica</label>
+                            <label><input type="checkbox" name="notificaciones_linea" {% if tramite.notificaciones_linea %}checked{% endif %}> Notificaciones en línea</label>
+                            <label><input type="checkbox" name="resolucion_inmediata" {% if tramite.resolucion_inmediata %}checked{% endif %}> Resolución inmediata</label>
+                            <label><input type="checkbox" name="completamente_en_linea" {% if tramite.completamente_en_linea %}checked{% endif %}> Completamente en línea</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- REQUISITOS -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-list-check"></i> Requisitos
+                </div>
+                <div class="grid gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Texto de Requisitos</label>
+                        <textarea name="requisitos_texto" rows="4" 
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">{{ tramite.requisitos_texto|default:'' }}</textarea>
+                        <p class="help-text">Separa cada requisito con un salto de línea</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- MARCO REGULATORIO -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-gavel"></i> Marco Regulatorio
+                </div>
+                <div class="grid gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Fundamentos Jurídicos</label>
+                        <textarea name="fundamentos_juridicos" rows="3" 
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">{{ tramite.fundamentos_juridicos|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================== -->
+            <!-- PALABRAS CLAVE Y ESTADO -->
+            <!-- ======================================== -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-cog"></i> Configuración
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Palabras Clave</label>
+                        <input type="text" name="palabras_clave" value="{{ tramite.palabras_clave|default:'' }}" 
+                               placeholder="licencia, funcionamiento, municipal" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+                        <p class="help-text">Separa con comas o con |</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="activo" {% if tramite.activo or not tramite %}checked{% endif %} class="w-4 h-4 accent-[#991547]">
+                            <span class="text-sm font-medium">Activo</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="es_obligatorio_general" {% if tramite.es_obligatorio_general %}checked{% endif %} class="w-4 h-4 accent-[#991547]">
+                            <span class="text-sm font-medium">Es obligatorio general</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="flex gap-4 mt-6 flex-wrap">
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save mr-2"></i> Guardar cambios
+                </button>
+                <a href="{% url 'dashboard_tramites' %}" class="btn-cancel">
+                    <i class="fas fa-times mr-2"></i> Cancelar
+                </a>
+                {% if tramite and tramite.url_tramite %}
+                <a href="{{ tramite.url_tramite }}" target="_blank" class="btn-view">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver en web
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mostrar/ocultar campo municipio según nivel de gobierno
+    const nivelSelect = document.getElementById('nivel_gobierno');
+    const municipioContainer = document.getElementById('municipio-container');
+
+    function toggleMunicipio() {
+        if (nivelSelect.value === 'municipal') {
+            municipioContainer.style.display = 'block';
+        } else {
+            municipioContainer.style.display = 'none';
+        }
+    }
+
+    toggleMunicipio();
+    nivelSelect.addEventListener('change', toggleMunicipio);
+});
+</script>
+{% endblock %}

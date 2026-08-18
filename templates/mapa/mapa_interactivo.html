@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corredor Interoceánico - México</title>
+    
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 1200px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2C3E50;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #7F8C8D;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .badge-tabasco {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6B00, #E65100);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            animation: brillo 2s ease-in-out infinite;
+        }
+
+        @keyframes brillo {
+            0%, 100% { box-shadow: 0 0 10px rgba(255,107,0,0.3); }
+            50% { box-shadow: 0 0 30px rgba(255,107,0,0.6); }
+        }
+
+        #map {
+            width: 100%;
+            height: 650px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* ===== BADGE DE TABASCO EN ESQUINA ===== */
+        .tabasco-badge-esquina {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: linear-gradient(135deg, #FF6B00, #E65100);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 8px 32px rgba(255,107,0,0.5);
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            animation: pulse-badge 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .tabasco-badge-esquina span {
+            font-size: 24px;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 8px 32px rgba(255,107,0,0.5);
+            }
+            50% { 
+                transform: scale(1.03); 
+                box-shadow: 0 8px 48px rgba(255,107,0,0.8);
+            }
+        }
+
+        /* Estilo para las etiquetas flotantes */
+        .custom-label {
+            background: rgba(255,255,255,0.95);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #2C3E50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border: 2px solid;
+            white-space: nowrap;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .custom-label:hover {
+            transform: scale(1.05);
+        }
+
+        /* Estilo para el popup de puertos */
+        .puerto-popup {
+            padding: 8px 12px;
+            min-width: 180px;
+        }
+
+        .puerto-popup .nombre {
+            font-weight: 700;
+            font-size: 15px;
+            color: #2C3E50;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+        }
+
+        .puerto-popup .detalle {
+            font-size: 12px;
+            color: #555;
+            margin: 2px 0;
+        }
+
+        .puerto-popup .detalle i {
+            font-style: normal;
+            font-weight: 600;
+            color: #1a73e8;
+        }
+
+        .puerto-popup .municipio {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 15px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-verde { background: linear-gradient(135deg, #009688, #00796B); }
+        .btn-rojo { background: linear-gradient(135deg, #d00000, #a00000); }
+        .btn-naranja { background: linear-gradient(135deg, #ff700a, #e06000); }
+        .btn-azul { background: linear-gradient(135deg, #1a73e8, #0d47a1); }
+        .btn-morado { background: linear-gradient(135deg, #9B59B6, #8E44AD); }
+        .btn-rosa { background: linear-gradient(135deg, #E91E63, #C2185B); }
+        .btn-oro { background: linear-gradient(135deg, #F39C12, #E67E22); }
+        .btn-tabasco { background: linear-gradient(135deg, #FF6B00, #E65100); }
+        .btn-limpiar { background: linear-gradient(135deg, #95A5A6, #7F8C8D); }
+
+        .leyenda {
+            margin-top: 15px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            display: none;
+            border-left: 5px solid #1a73e8;
+            animation: slideDown 0.5s ease;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .leyenda.visible { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .leyenda h4 { 
+            color: #1a73e8; 
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .leyenda p { 
+            color: #555; 
+            margin: 0; 
+            font-size: 0.85rem;
+        }
+        
+        .leyenda .ruta { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 5px; 
+            margin-top: 8px; 
+        }
+        
+        .leyenda .ruta span { 
+            background: white;
+            padding: 3px 10px;
+            border-radius: 14px;
+            font-size: 10px;
+            color: #2C3E50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .leyenda .ruta span .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .map-legend {
+            background: rgba(255,255,255,0.95);
+            padding: 12px 16px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border: 1px solid #e9ecef;
+            min-width: 160px;
+        }
+
+        .map-legend .legend-title {
+            font-weight: 700;
+            font-size: 12px;
+            color: #2C3E50;
+            margin-bottom: 6px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 4px;
+        }
+
+        .map-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 0;
+            font-size: 10px;
+            color: #555;
+        }
+
+        .map-legend .legend-line {
+            width: 25px;
+            height: 3px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .map-legend .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px #333;
+            flex-shrink: 0;
+        }
+
+        .map-legend .legend-icon {
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Estilo para el nombre de Tabasco en el mapa */
+        .tabasco-label {
+            background: rgba(255,107,0,0.85);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 4px 20px rgba(255,107,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+            pointer-events: none;
+            animation: pulse-label 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-label {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 25px rgba(255,107,0,0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 4px 40px rgba(255,107,0,0.8); }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #7F8C8D;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a73e8;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-extra {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #FF6B00;
+            display: none;
+        }
+
+        .info-extra.visible { display: block; }
+
+        .btn-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            h1 { font-size: 1.2rem; }
+            .btn { padding: 6px 12px; font-size: 0.6rem; }
+            #map { height: 400px; }
+            .custom-label { font-size: 9px; padding: 3px 8px; }
+            .map-legend { padding: 8px 12px; min-width: 120px; }
+            .map-legend .legend-item { font-size: 8px; }
+            .tabasco-label { font-size: 12px; padding: 4px 10px; }
+            .tabasco-badge-esquina { font-size: 12px; padding: 6px 12px; top: 10px; right: 10px; }
+            .tabasco-badge-esquina span { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            Mapa de México
+            
+        </h1>
+        <p class="subtitulo">Corredor Interoceánico • Tren Maya • Puertos de Tabasco</p>
+
+        <div id="map">
+            <!-- BADGE DE TABASCO EN ESQUINA -->
+            <div class="tabasco-badge-esquina">
+                <span>⭐</span> TABASCO
+            </div>
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Cargando mapa...</p>
+            </div>
+        </div>
+
+        <div id="leyenda" class="leyenda">
+            <h4 id="leyenda-titulo">Tema seleccionado</h4>
+            <p id="leyenda-descripcion"></p>
+            <div id="leyenda-ruta" class="ruta"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-verde" onclick="mostrarTema('trenmaya')">🚆 Tren Maya</button>
+            <button class="btn btn-rojo" onclick="mostrarTema('interoceanico')">🌊 Línea Z</button>
+            <button class="btn btn-naranja" onclick="mostrarTema('lineafa')">🟠 Línea FA</button>
+            <button class="btn btn-azul" onclick="mostrarTema('puertos')">⚓ Puertos</button>
+            <button class="btn btn-oro" onclick="mostrarTema('infraestructura')">🏭 Infraestructura</button>
+            <button class="btn btn-tabasco" onclick="mostrarTema('tabasco_completo')">⭐ Tabasco</button>
+            <button class="btn btn-limpiar" onclick="limpiarTema()">🗑️ Limpiar</button>
+        </div>
+
+        <div style="text-align:center;margin-top:10px;">
+            <button class="btn-info" onclick="document.getElementById('info-extra').classList.toggle('visible')">
+                ℹ️ Más información
+            </button>
+        </div>
+
+        <div id="info-extra" class="info-extra">
+            <h3>⚓ Puertos de Tabasco</h3>
+            <p style="margin-top: 10px; line-height: 1.8;">
+                <strong>📍 Puerto de Dos Bocas:</strong> Paraíso - Federal/Altura. Principal puerto petrolero.<br>
+                <strong>📍 Puerto de Frontera:</strong> Centla - Cabotaje. Abastecimiento a plataformas.<br>
+                <strong>📍 Puerto de Chiltepec:</strong> Paraíso - Cabotaje/Pesquero. Pesca y producción ostrícola.<br>
+                <strong>📍 Puerto de Sánchez Magallanes:</strong> Cárdenas - Cabotaje. Desarrollo acuícola.
+            </p>
+            <hr style="margin:10px 0;">
+            <h3>🌊 Corredor Interoceánico</h3>
+            <p style="margin-top: 10px; line-height: 1.8;">
+                <strong>Línea Z:</strong> Coatzacoalcos - Salina Cruz (303 km)<br>
+                <strong>Línea FA:</strong> Coatzacoalcos - Palenque (conexión Tabasco)
+            </p>
+            <hr style="margin:10px 0;">
+            <h3>🚆 Tren Maya</h3>
+            <p style="margin-top: 10px; line-height: 1.8;">
+                <strong>Longitud:</strong> 1,554 km<br>
+                <strong>Estados:</strong> Tabasco, Campeche, Yucatán, Quintana Roo, Chiapas<br>
+                <strong>Estaciones en Tabasco:</strong> El Triunfo, Boca del Cerro
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. INICIALIZAR MAPA
+        // ============================================================
+        const TABASCO = { lat: 17.8, lng: -92.5 };
+
+        const map = L.map('map', {
+            center: [TABASCO.lat, TABASCO.lng],
+            zoom: 7.5,
+            zoomControl: true,
+            fadeAnimation: true,
+            zoomAnimation: true
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        document.querySelector('#map .loading').style.display = 'none';
+
+        // ============================================================
+        // 2. VARIABLES GLOBALES
+        // ============================================================
+        let mexicoData = null;
+        let tabascoLayer = null;
+        let grupoActual = null;
+        let tabascoLabel = null;
+
+        // ============================================================
+        // 3. CARGAR GEOJSON
+        // ============================================================
+        const urlGeoJSON = "{% static 'images/mapa/mexico.geojson' %}";
+
+        fetch(urlGeoJSON)
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                mexicoData = data;
+                console.log('✅ GeoJSON cargado');
+                dibujarMapa();
+                setTimeout(() => {
+                    map.flyTo([TABASCO.lat, TABASCO.lng], 8, { duration: 2 });
+                }, 500);
+            })
+            .catch(err => {
+                console.error('❌ Error:', err);
+                document.getElementById('map').innerHTML =
+                    '<div style="padding:50px;text-align:center;color:#E74C3C;">' +
+                    '<h3>⚠️ Error al cargar el mapa</h3>' +
+                    '<p>Archivo: <strong>static/images/mapa/mexico.geojson</strong></p>' +
+                    '</div>';
+            });
+
+        // ============================================================
+        // 4. DIBUJAR MAPA Y RESALTAR TABASCO
+        // ============================================================
+        function dibujarMapa() {
+            if (!mexicoData) return;
+
+            L.geoJSON(mexicoData, {
+                style: { color: '#2C3E50', weight: 1.5, fillColor: '#ecf0f1', fillOpacity: 0.9 },
+                onEachFeature: function(feature, layer) {
+                    if (feature.properties && feature.properties.id === 'MXTAB') {
+                        tabascoLayer = layer;
+                    }
+                }
+            }).addTo(map);
+
+            setTimeout(function() {
+                if (tabascoLayer) {
+                    tabascoLayer.setStyle({
+                        fillColor: '#FF6B00',
+                        fillOpacity: 0.85,
+                        color: '#FF6B00',
+                        weight: 3
+                    });
+                    tabascoLayer.bringToFront();
+                    console.log('✅ Tabasco resaltado');
+                    
+                    agregarEtiquetaTabasco();
+                }
+            }, 500);
+
+            agregarLeyendaMapa();
+        }
+
+        // ============================================================
+        // 5. ETIQUETA DE TABASCO EN EL MAPA
+        // ============================================================
+        function agregarEtiquetaTabasco() {
+            if (tabascoLabel) {
+                map.removeLayer(tabascoLabel);
+            }
+
+            tabascoLabel = L.marker([17.5, -92.5], {
+                icon: L.divIcon({
+                    className: 'tabasco-label',
+                    html: '⭐ TABASCO',
+                    iconSize: [120, 30],
+                    iconAnchor: [60, 15]
+                }),
+                interactive: false,
+                keyboard: false
+            }).addTo(map);
+
+            L.circle([17.5, -92.5], {
+                radius: 120000,
+                color: '#FF6B00',
+                fillColor: '#FF6B00',
+                fillOpacity: 0.08,
+                weight: 2,
+                className: 'tabasco-glow'
+            }).addTo(map);
+        }
+
+        // ============================================================
+        // 6. LEYENDA EN EL MAPA
+        // ============================================================
+        function agregarLeyendaMapa() {
+            const legendHtml = `
+                <div class="map-legend">
+                    <div class="legend-title">🚂 Rutas y Proyectos</div>
+                    <div class="legend-item">
+                        <div class="legend-line" style="background:#d00000;"></div>
+                        <span>Línea Z (Istmo)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line" style="background:#ff700a;"></div>
+                        <span>Línea FA (Tabasco)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line" style="background:#009688;"></div>
+                        <span>Tren Maya</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">⚓</div>
+                        <span>Puerto</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">🛢️</div>
+                        <span>Refinería / Petróleo</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-icon">🏭</div>
+                        <span>Parque Industrial</span>
+                    </div>
+                    <div class="legend-item" style="margin-top:4px;padding-top:4px;border-top:1px solid #e9ecef;">
+                        <div style="width:12px;height:12px;background:#FF6B00;border-radius:4px;flex-shrink:0;"></div>
+                        <span style="font-weight:600;color:#FF6B00;">Tabasco</span>
+                    </div>
+                </div>
+            `;
+
+            const leyenda = L.control({ position: 'bottomright' });
+            leyenda.onAdd = function() {
+                const div = L.DomUtil.create('div');
+                div.innerHTML = legendHtml;
+                return div;
+            };
+            leyenda.addTo(map);
+        }
+
+        // ============================================================
+        // 7. PUERTOS DE TABASCO (CORREGIDOS - EN LA COSTA)
+        // ============================================================
+        const PUERTOS_TABASCO = [
+            {
+                id: 'dos-bocas',
+                nombre: 'Puerto de Dos Bocas',
+                lat: 18.58,
+                lng: -93.38,
+                municipio: 'Paraíso',
+                tipo: 'Federal / Altura',
+                descripcion: 'Principal puerto petrolero del estado. Cerca de la Refinería Olmeca.',
+                icono: '⚓',
+                color: '#1a73e8'
+            },
+            {
+                id: 'frontera',
+                nombre: 'Puerto de Frontera',
+                lat: 18.53,
+                lng: -92.65,
+                municipio: 'Centla',
+                tipo: 'Cabotaje (Estatal)',
+                descripcion: 'Abastecimiento a plataformas marinas y reparación de embarcaciones.',
+                icono: '⚓',
+                color: '#009688'
+            },
+            {
+                id: 'chiltepec',
+                nombre: 'Puerto de Chiltepec',
+                lat: 18.42,
+                lng: -93.33,
+                municipio: 'Paraíso',
+                tipo: 'Cabotaje / Pesquero',
+                descripcion: 'Pesca, producción ostrícola y soporte a embarcaciones menores.',
+                icono: '⚓',
+                color: '#FF6B00'
+            },
+            {
+                id: 'sanchez-magallanes',
+                nombre: 'Puerto de Sánchez Magallanes',
+                lat: 18.35,
+                lng: -93.85,
+                municipio: 'Cárdenas',
+                tipo: 'Cabotaje',
+                descripcion: 'Desarrollo acuícola y producción ostrícola.',
+                icono: '⚓',
+                color: '#d00000'
+            }
+        ];
+
+        // ============================================================
+        // 8. ESTACIONES DEL TREN MAYA (CORREGIDAS)
+        // ============================================================
+        const ESTACIONES_TREN_MAYA = [
+            { lat: 20.93, lng: -89.02, nombre: 'Izamal', estado: 'Yucatán' },
+            { lat: 20.80, lng: -88.50, nombre: 'Nuevo Xcán', estado: 'Yucatán' },
+            { lat: 20.69, lng: -88.20, nombre: 'Valladolid', estado: 'Yucatán' },
+            { lat: 20.97, lng: -89.62, nombre: 'Mérida', estado: 'Yucatán' },
+            { lat: 20.68, lng: -88.57, nombre: 'Chichén Itzá', estado: 'Yucatán' },
+            { lat: 20.49, lng: -87.73, nombre: 'Cobá', estado: 'Quintana Roo' },
+            { lat: 19.85, lng: -90.53, nombre: 'S.F.Campeche', estado: 'Campeche' },
+            { lat: 19.58, lng: -90.37, nombre: 'Felipe', estado: 'Campeche' },
+            { lat: 18.61, lng: -90.75, nombre: 'Escárcega', estado: 'Campeche' },
+            { lat: 18.50, lng: -89.40, nombre: 'Xpujil', estado: 'Campeche' },
+            { lat: 18.68, lng: -88.39, nombre: 'Bacalar', estado: 'Quintana Roo' },
+            { lat: 18.50, lng: -88.30, nombre: 'Chetumal', estado: 'Quintana Roo' },
+            { lat: 17.82, lng: -91.15, nombre: 'El Triunfo', estado: 'Tabasco' },
+            { lat: 17.50, lng: -91.98, nombre: 'Palenque', estado: 'Chiapas' },
+            { lat: 17.42, lng: -91.47, nombre: 'Boca del Cerro', estado: 'Tabasco' }
+        ];
+
+        // ============================================================
+        // 9. INFRAESTRUCTURA DE TABASCO
+        // ============================================================
+        const INFRAESTRUCTURA_TABASCO = {
+            puertos: PUERTOS_TABASCO,
+            refinerias: [
+                { 
+                    lat: 18.55,
+                    lng: -93.40,
+                    nombre: 'Refinería Olmeca', 
+                    tipo: '🛢️', 
+                    municipio: 'Paraíso', 
+                    descripcion: '340,000 bpd, la más moderna de México' 
+                },
+                { 
+                    lat: 17.98, 
+                    lng: -92.90, 
+                    nombre: 'CPG Nuevo PEMEX', 
+                    tipo: '🛢️', 
+                    municipio: 'Centro', 
+                    descripcion: 'Complejo Procesador de Gas' 
+                },
+                { 
+                    lat: 17.75, 
+                    lng: -92.45, 
+                    nombre: 'CPG Ciudad Pemex', 
+                    tipo: '🛢️', 
+                    municipio: 'Macuspana', 
+                    descripcion: 'Procesamiento de gas natural' 
+                }
+            ],
+            parques_industriales: [
+                { 
+                    lat: 17.95, 
+                    lng: -92.85, 
+                    nombre: 'PLIT Tabasco', 
+                    tipo: '🏭', 
+                    municipio: 'Centro', 
+                    descripcion: 'Parque Logístico Industrial de Tabasco' 
+                },
+                { 
+                    lat: 18.10, 
+                    lng: -93.05, 
+                    nombre: 'Tabasco Business Center', 
+                    tipo: '🏭', 
+                    municipio: 'Cunduacán', 
+                    descripcion: '50 hectáreas, cerca de Dos Bocas' 
+                },
+                { 
+                    lat: 17.99, 
+                    lng: -92.92, 
+                    nombre: 'Las Nubes Business Park', 
+                    tipo: '🏭', 
+                    municipio: 'Centro', 
+                    descripcion: 'Desarrollo corporativo e industrial' 
+                }
+            ]
+        };
+
+        // ============================================================
+        // 10. TEMAS
+        // ============================================================
+        const TEMAS = {
+            'puertos': {
+                titulo: '⚓ Puertos de Tabasco',
+                descripcion: 'Cuatro puertos estratégicos que impulsan la economía y logística del estado en el Golfo de México.',
+                ruta: ['Dos Bocas', 'Frontera', 'Chiltepec', 'Sánchez Magallanes'],
+                color: '#1a73e8',
+                puntos: PUERTOS_TABASCO.map(p => ({
+                    lat: p.lat,
+                    lng: p.lng,
+                    nombre: p.nombre,
+                    icono: p.icono,
+                    estado: p.municipio,
+                    descripcion: p.descripcion,
+                    tipo: p.tipo,
+                    color: p.color
+                })),
+                lineas: [
+                    { lat1: 18.58, lng1: -93.38, lat2: 18.42, lng2: -93.33 },
+                    { lat1: 18.42, lng1: -93.33, lat2: 18.53, lng2: -92.65 },
+                    { lat1: 18.53, lng1: -92.65, lat2: 18.35, lng2: -93.85 }
+                ],
+                dash: null
+            },
+            'trenmaya': {
+                titulo: '🚆 Tren Maya',
+                descripcion: '1,554 km de vía férrea que integran Tabasco con Campeche, Yucatán, Quintana Roo y Chiapas.',
+                ruta: ['Tabasco', 'Campeche', 'Yucatán', 'Quintana Roo', 'Chiapas'],
+                color: '#009688',
+                puntos: ESTACIONES_TREN_MAYA.map(e => ({
+                    lat: e.lat,
+                    lng: e.lng,
+                    nombre: e.nombre,
+                    icono: '🚆',
+                    estado: e.estado
+                })),
+                lineas: [
+                    { lat1: 17.50, lng1: -91.98, lat2: 17.82, lng2: -91.15 },
+                    { lat1: 17.82, lng1: -91.15, lat2: 17.42, lng2: -91.47 },
+                    { lat1: 17.42, lng1: -91.47, lat2: 18.61, lng2: -90.75 },
+                    { lat1: 18.61, lng1: -90.75, lat2: 19.85, lng2: -90.53 },
+                    { lat1: 19.85, lng1: -90.53, lat2: 20.97, lng2: -89.62 },
+                    { lat1: 20.97, lng1: -89.62, lat2: 20.93, lng2: -89.02 },
+                    { lat1: 20.93, lng1: -89.02, lat2: 20.80, lng2: -88.50 },
+                    { lat1: 20.80, lng1: -88.50, lat2: 20.69, lng2: -88.20 },
+                    { lat1: 20.69, lng1: -88.20, lat2: 20.68, lng2: -88.57 },
+                    { lat1: 20.68, lng1: -88.57, lat2: 20.49, lng2: -87.73 },
+                    { lat1: 20.49, lng1: -87.73, lat2: 18.68, lng2: -88.39 },
+                    { lat1: 18.68, lng1: -88.39, lat2: 18.50, lng2: -88.30 }
+                ],
+                dash: null
+            },
+            'interoceanico': {
+                titulo: '🌊 Línea Z - Corredor Transístmico',
+                descripcion: 'Ruta ferroviaria que conecta Coatzacoalcos (Veracruz) con Salina Cruz (Oaxaca). 303 km de desarrollo logístico.',
+                ruta: ['Coatzacoalcos', 'Istmo', 'Salina Cruz'],
+                color: '#d00000',
+                puntos: [
+                    { lat: 18.15, lng: -94.43, nombre: 'Coatzacoalcos', icono: '🚂' },
+                    { lat: 17.2, lng: -95.0, nombre: 'Istmo', icono: '📍' },
+                    { lat: 16.20, lng: -95.20, nombre: 'Salina Cruz', icono: '🚂' }
+                ],
+                lineas: [
+                    { lat1: 18.15, lng1: -94.43, lat2: 17.2, lng2: -95.0 },
+                    { lat1: 17.2, lng1: -95.0, lat2: 16.20, lng2: -95.20 }
+                ],
+                dash: '8, 6'
+            },
+            'lineafa': {
+                titulo: '🟠 Línea FA - Conexión a Tabasco',
+                descripcion: 'Conexión ferroviaria que une Coatzacoalcos con Palenque pasando por Tabasco.',
+                ruta: ['Coatzacoalcos', 'Villahermosa', 'Palenque'],
+                color: '#ff700a',
+                puntos: [
+                    { lat: 18.15, lng: -94.43, nombre: 'Coatzacoalcos', icono: '🚂' },
+                    { lat: 17.99, lng: -92.92, nombre: 'Villahermosa', icono: '🚂' },
+                    { lat: 17.50, lng: -91.98, nombre: 'Palenque', icono: '🚂' }
+                ],
+                lineas: [
+                    { lat1: 18.15, lng1: -94.43, lat2: 17.99, lng2: -92.92 },
+                    { lat1: 17.99, lng1: -92.92, lat2: 17.50, lng2: -91.98 }
+                ],
+                dash: null
+            },
+            'infraestructura': {
+                titulo: '🏭 Infraestructura de Tabasco',
+                descripcion: 'Puertos, refinerías y parques industriales que impulsan la economía del estado.',
+                ruta: ['Puertos', 'Refinerías', 'Parques Industriales'],
+                color: '#F39C12',
+                puntos: [
+                    ...INFRAESTRUCTURA_TABASCO.puertos.map(p => ({
+                        lat: p.lat,
+                        lng: p.lng,
+                        nombre: p.nombre,
+                        icono: p.icono,
+                        estado: p.municipio,
+                        descripcion: p.descripcion
+                    })),
+                    ...INFRAESTRUCTURA_TABASCO.refinerias.map(p => ({
+                        lat: p.lat,
+                        lng: p.lng,
+                        nombre: p.nombre,
+                        icono: p.tipo,
+                        estado: p.municipio,
+                        descripcion: p.descripcion
+                    })),
+                    ...INFRAESTRUCTURA_TABASCO.parques_industriales.map(p => ({
+                        lat: p.lat,
+                        lng: p.lng,
+                        nombre: p.nombre,
+                        icono: p.tipo,
+                        estado: p.municipio,
+                        descripcion: p.descripcion
+                    }))
+                ],
+                lineas: [
+                    { lat1: 18.58, lng1: -93.38, lat2: 17.98, lng2: -92.90 },
+                    { lat1: 17.98, lng1: -92.90, lat2: 17.95, lng2: -92.85 },
+                    { lat1: 17.95, lng1: -92.85, lat2: 17.75, lng2: -92.45 }
+                ],
+                dash: null
+            },
+            'tabasco_completo': {
+                titulo: '⭐ Tabasco - Energía, Logística e Industria',
+                descripcion: 'Todos los proyectos estratégicos en Tabasco: Puertos, Corredor Interoceánico, Tren Maya, Refinerías y Parques Industriales.',
+                ruta: ['Puertos', 'Corredor', 'Tren Maya', 'Refinerías', 'Parques'],
+                color: '#FF6B00',
+                puntos: [
+                    ...PUERTOS_TABASCO.map(p => ({
+                        lat: p.lat,
+                        lng: p.lng,
+                        nombre: p.nombre,
+                        icono: p.icono,
+                        estado: p.municipio,
+                        descripcion: p.descripcion
+                    })),
+                    { lat: 17.82, lng: -91.15, nombre: 'El Triunfo', icono: '🚆', estado: 'Tabasco' },
+                    { lat: 17.42, lng: -91.47, nombre: 'Boca del Cerro', icono: '🚆', estado: 'Tabasco' },
+                    { lat: 18.55, lng: -93.40, nombre: 'Refinería Olmeca', icono: '🛢️', estado: 'Paraíso' },
+                    { lat: 17.98, lng: -92.90, nombre: 'CPG Nuevo PEMEX', icono: '🛢️', estado: 'Centro' },
+                    { lat: 17.95, lng: -92.85, nombre: 'PLIT Tabasco', icono: '🏭', estado: 'Centro' },
+                    { lat: 18.10, lng: -93.05, nombre: 'TBC Cunduacán', icono: '🏭', estado: 'Cunduacán' },
+                    { lat: 17.99, lng: -92.92, nombre: 'Villahermosa', icono: '🚂', estado: 'Centro' }
+                ],
+                lineas: [
+                    { lat1: 18.58, lng1: -93.38, lat2: 18.42, lng2: -93.33 },
+                    { lat1: 18.42, lng1: -93.33, lat2: 18.53, lng2: -92.65 },
+                    { lat1: 18.53, lng1: -92.65, lat2: 18.35, lng2: -93.85 },
+                    { lat1: 17.50, lng1: -91.98, lat2: 17.82, lng2: -91.15 },
+                    { lat1: 17.82, lng1: -91.15, lat2: 17.42, lng2: -91.47 },
+                    { lat1: 18.15, lng1: -94.43, lat2: 17.99, lng2: -92.92 },
+                    { lat1: 17.99, lng1: -92.92, lat2: 17.50, lng2: -91.98 },
+                    { lat1: 18.58, lng1: -93.38, lat2: 17.98, lng2: -92.90 },
+                    { lat1: 17.98, lng1: -92.90, lat2: 17.95, lng2: -92.85 }
+                ],
+                dash: null
+            }
+        };
+
+        // ============================================================
+        // 11. MOSTRAR TEMA
+        // ============================================================
+        function mostrarTema(tema) {
+            limpiarTema();
+
+            const datos = TEMAS[tema];
+            if (!datos) return;
+
+            // Mostrar leyenda
+            const leyenda = document.getElementById('leyenda');
+            leyenda.classList.add('visible');
+            document.getElementById('leyenda-titulo').textContent = datos.titulo;
+            document.getElementById('leyenda-descripcion').textContent = datos.descripcion;
+
+            const rutaDiv = document.getElementById('leyenda-ruta');
+            rutaDiv.innerHTML = '';
+            if (datos.ruta) {
+                datos.ruta.forEach(punto => {
+                    const span = document.createElement('span');
+                    span.innerHTML = `<span class="dot" style="background:${datos.color}"></span> ${punto}`;
+                    rutaDiv.appendChild(span);
+                });
+            }
+
+            grupoActual = L.layerGroup().addTo(map);
+
+            // Dibujar líneas
+            if (datos.lineas) {
+                datos.lineas.forEach((linea) => {
+                    const latlngs = [
+                        [linea.lat1, linea.lng1],
+                        [linea.lat2, linea.lng2]
+                    ];
+                    
+                    const opts = {
+                        color: datos.color,
+                        weight: 4,
+                        opacity: 0.9,
+                        smoothFactor: 1
+                    };
+                    
+                    if (datos.dash) {
+                        opts.dashArray = datos.dash;
+                    }
+                    
+                    L.polyline(latlngs, opts).addTo(grupoActual);
+
+                    L.polyline(latlngs, {
+                        color: datos.color,
+                        weight: 10,
+                        opacity: 0.12,
+                        smoothFactor: 1
+                    }).addTo(grupoActual);
+                });
+            }
+
+            // Dibujar puntos con nombres ALINEADOS
+            if (datos.puntos) {
+                const puntosAgrupados = agruparPuntos(datos.puntos);
+                
+                puntosAgrupados.forEach((punto, index) => {
+                    const radio = punto.icono === '🏭' ? 8 : 
+                                punto.icono === '🛢️' ? 9 :
+                                punto.icono === '⚓' ? 8 :
+                                punto.icono === '🚆' ? 7 : 7;
+                    
+                    const marker = L.circleMarker([punto.lat, punto.lng], {
+                        radius: radio,
+                        fillColor: punto.color || datos.color,
+                        color: 'white',
+                        weight: 2.5,
+                        opacity: 1,
+                        fillOpacity: 0.9
+                    }).addTo(grupoActual);
+
+                    // Popup
+                    const info = punto.descripcion ? `<br><span style="font-size:11px;color:#666;">${punto.descripcion}</span>` : '';
+                    const tipo = punto.tipo ? `<br><span style="font-size:11px;color:#1a73e8;font-weight:600;">${punto.tipo}</span>` : '';
+                    const estado = punto.estado ? `<br><span style="font-size:10px;color:#888;">📍 ${punto.estado}</span>` : '';
+                    
+                    marker.bindPopup(`
+                        <div class="puerto-popup">
+                            <div class="nombre">${punto.icono || '📍'} ${punto.nombre}</div>
+                            ${tipo}
+                            ${estado}
+                            ${info}
+                        </div>
+                    `);
+
+                    // Etiqueta - justo encima del punto
+                    const label = L.marker([punto.lat + 0.03, punto.lng], {
+                        icon: L.divIcon({
+                            className: 'custom-label',
+                            html: `<span style="color:${punto.color || datos.color};font-size:12px;margin-right:4px;">${punto.icono || '📍'}</span> ${punto.nombre}`,
+                            iconSize: [0, 0],
+                            iconAnchor: [0, 0]
+                        })
+                    }).addTo(grupoActual);
+                });
+            }
+
+            // Zoom al área
+            if (datos.puntos && datos.puntos.length > 0) {
+                const bounds = L.latLngBounds(datos.puntos.map(p => [p.lat, p.lng]));
+                setTimeout(() => {
+                    map.flyToBounds(bounds, { padding: [80, 80], duration: 1.5 });
+                }, 300);
+            }
+        }
+
+        // ============================================================
+        // 12. AGRUPAR PUNTOS CERCANOS
+        // ============================================================
+        function agruparPuntos(puntos) {
+            if (puntos.length <= 1) return puntos;
+            
+            const agrupados = [];
+            const usados = new Set();
+            
+            for (let i = 0; i < puntos.length; i++) {
+                if (usados.has(i)) continue;
+                
+                const grupo = [puntos[i]];
+                usados.add(i);
+                
+                for (let j = i + 1; j < puntos.length; j++) {
+                    if (usados.has(j)) continue;
+                    
+                    const dist = Math.sqrt(
+                        Math.pow(puntos[i].lat - puntos[j].lat, 2) + 
+                        Math.pow(puntos[i].lng - puntos[j].lng, 2)
+                    );
+                    
+                    if (dist < 0.3) {
+                        grupo.push(puntos[j]);
+                        usados.add(j);
+                    }
+                }
+                
+                if (grupo.length > 1) {
+                    grupo.sort((a, b) => {
+                        const orden = { '⚓': 0, '🛢️': 1, '🏭': 2, '🚆': 3, '🚂': 4 };
+                        return (orden[a.icono] || 5) - (orden[b.icono] || 5);
+                    });
+                    agrupados.push(grupo[0]);
+                } else {
+                    agrupados.push(grupo[0]);
+                }
+            }
+            
+            return agrupados;
+        }
+
+        // ============================================================
+        // 13. LIMPIAR TEMA
+        // ============================================================
+        function limpiarTema() {
+            if (grupoActual) {
+                map.removeLayer(grupoActual);
+                grupoActual = null;
+            }
+            document.getElementById('leyenda').classList.remove('visible');
+            map.flyTo([TABASCO.lat, TABASCO.lng], 8, { duration: 1.5 });
+        }
+
+        // ============================================================
+        // 14. INICIALIZAR TEMA POR DEFECTO
+        // ============================================================
+        setTimeout(() => {
+            mostrarTema('tabasco_completo');
+        }, 1500);
+
+        console.log('✅ Mapa completo sin municipios');
+        console.log('✅ Puertos en la costa');
+        console.log('✅ Etiquetas alineadas con los puntos');
+        console.log('✅ Badge de Tabasco en esquina');
+    </script>
+</body>
+</html>

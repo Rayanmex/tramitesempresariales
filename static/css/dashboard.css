@@ -1,0 +1,494 @@
+/* static/css/dashboard.css */
+
+/* ============================================
+   BANNER INFORMATIVO INSTITUCIONAL
+   ============================================ */
+
+.banner-informativo-simple {
+    background: linear-gradient(135deg, #fdf8f5 0%, #f5ede6 100%);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    border-left: 6px solid #991547;
+    border-top: 1px solid #e8ddd0;
+    border-right: 1px solid #e8ddd0;
+    border-bottom: 1px solid #e8ddd0;
+    box-shadow: 0 4px 16px rgba(153, 21, 71, 0.08);
+}
+
+.banner-informativo-simple .banner-deco {
+    height: 3px;
+    background: linear-gradient(90deg, #C49955, #991547, #C49955);
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+}
+
+.banner-informativo-simple .banner-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #991547;
+    margin-bottom: 0.6rem;
+}
+
+.banner-informativo-simple .banner-titulo .icono {
+    font-size: 1.3rem;
+    color: #C49955;
+}
+
+.banner-informativo-simple .banner-titulo span {
+    color: #991547;
+}
+
+.banner-informativo-simple .banner-texto {
+    color: #4a3a33;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.banner-informativo-simple .banner-texto strong {
+    color: #991547;
+    font-weight: 700;
+}
+
+.banner-informativo-simple .banner-texto p {
+    margin-bottom: 0.5rem;
+}
+
+.banner-informativo-simple .banner-texto p:last-child {
+    margin-bottom: 0;
+}
+
+/* ============================================
+   DASHBOARD HEADER
+   ============================================ */
+
+.dashboard-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 2px solid #f0ece7;
+}
+
+@media (min-width: 768px) {
+    .dashboard-header {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.dashboard-header .titulo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.dashboard-header .subtitulo {
+    font-size: 0.95rem;
+    color: #4b5563;
+    margin-top: 0.25rem;
+}
+
+.dashboard-header .subtitulo strong {
+    color: #991547;
+}
+
+.dashboard-header .estado-resumen {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.dashboard-header .acciones-header {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .dashboard-header .acciones-header {
+        margin-top: 0;
+    }
+}
+
+.dashboard-header .btn-outline {
+    padding: 0.5rem 1.25rem;
+    background: transparent;
+    color: #991547;
+    border: 2px solid #991547;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.dashboard-header .btn-outline:hover {
+    background: #991547;
+    color: white;
+    text-decoration: none;
+}
+
+.dashboard-header .btn-primario {
+    padding: 0.5rem 1.25rem;
+    background: #991547;
+    color: white;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    border: 2px solid #991547;
+}
+
+.dashboard-header .btn-primario:hover {
+    background: #7a1039;
+    border-color: #7a1039;
+    text-decoration: none;
+}
+
+/* ============================================
+   ESTADÍSTICAS RÁPIDAS
+   ============================================ */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f0ece7;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.stat-card .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.stat-card .stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.2;
+}
+
+.stat-card .stat-label {
+    font-size: 0.75rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* ============================================
+   BARRA DE PROGRESO
+   ============================================ */
+
+.progress-section {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #f0ece7;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.progress-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.progress-percent {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #991547;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #C49955, #991547);
+    border-radius: 9999px;
+    transition: width 0.6s ease;
+}
+
+.progress-text {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+    text-align: right;
+}
+
+/* ============================================
+   RECOMENDACIONES
+   ============================================ */
+
+.recomendaciones-section {
+    margin-bottom: 1.5rem;
+}
+
+.recomendaciones-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.recomendaciones-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .recomendaciones-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.recomendacion-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    border: 1px solid #f0ece7;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.2s ease;
+}
+
+.recomendacion-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: #991547;
+}
+
+.recomendacion-icono {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fdf2f6;
+    color: #991547;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.recomendacion-contenido {
+    flex: 1;
+}
+
+.recomendacion-titulo {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.2rem;
+}
+
+.recomendacion-descripcion {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+}
+
+.recomendacion-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #991547;
+    transition: color 0.2s ease;
+}
+
+.recomendacion-link:hover {
+    color: #7a1039;
+    text-decoration: none;
+}
+
+/* ============================================
+   ÚLTIMOS TRÁMITES
+   ============================================ */
+
+.ultimos-tramites-section {
+    margin-bottom: 1.5rem;
+}
+
+.ultimos-tramites-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.ultimos-tramites-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.ultimo-tramite-item {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #f0ece7;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.ultimo-tramite-nivel {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    flex-shrink: 0;
+}
+
+.ultimo-tramite-nivel.federal {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.ultimo-tramite-nivel.estatal {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.ultimo-tramite-nivel.municipal {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.ultimo-tramite-nombre {
+    font-size: 0.85rem;
+    color: #1f2937;
+    flex: 1;
+}
+
+.ultimo-tramite-estado {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    flex-shrink: 0;
+}
+
+.ultimo-tramite-estado.pendiente {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.ultimo-tramite-estado.en_proceso {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.ultimo-tramite-estado.completado {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+/* ============================================
+   BADGES GENÉRICOS (compartidos)
+   ============================================ */
+
+.badge-nivel {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.badge-nivel.federal {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-nivel.estatal {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-nivel.municipal {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-estado {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.badge-estado.pendiente {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.badge-estado.en_proceso {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-estado.completado {
+    background: #d1fae5;
+    color: #065f46;
+}

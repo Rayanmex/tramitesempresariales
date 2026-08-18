@@ -1,0 +1,231 @@
+{% load static i18n %}
+<nav id="navbar" class="fixed w-full z-50 bg-white shadow-md py-3 transition-all duration-300">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'info_general:inicio' %}" class="flex items-center space-x-3">
+                    <div class="logo-container">
+                        <img src="{% static 'img/logo.svg' %}" 
+                             alt="Gobierno de Tabasco" 
+                             class="h-12 w-auto transition-all duration-300 hover:scale-105">
+                    </div>
+                </a>
+            </div>
+            
+            <!-- Menú Desktop -->
+            <div class="hidden lg:flex items-center space-x-6">
+                <a href="{% url 'info_general:inicio' %}" 
+                   class="text-gray-700 hover:text-[#991547] transition font-medium text-sm 
+                          {% if request.resolver_match.url_name == 'inicio' %}text-[#991547] font-bold{% endif %}">
+                    Inicio
+                </a>
+                
+                <!-- ⬇️ DROPDOWN: Conoce Tabasco ⬇️ -->
+                <div class="relative dropdown-group">
+                    <button class="dropdown-toggle text-gray-700 hover:text-[#991547] transition font-medium text-sm flex items-center gap-1">
+                        Conoce Tabasco
+                        <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div class="dropdown-menu absolute top-full left-0 mt-1 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 hidden">
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#ventajas{% else %}{% url 'info_general:inicio' %}#ventajas{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-star text-[#D4A555] w-5"></i> Ventajas Competitivas
+                        </a>
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#infraestructura{% else %}{% url 'info_general:inicio' %}#infraestructura{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-road text-blue-500 w-5"></i> Infraestructura
+                        </a>
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#agroindustria{% else %}{% url 'info_general:inicio' %}#agroindustria{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-seedling text-green-500 w-5"></i> Agroindustria
+                        </a>
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#polos{% else %}{% url 'info_general:inicio' %}#polos{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-map-pin text-purple-500 w-5"></i> Polos de Inversión
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- ⬇️ DROPDOWN: Proyectos ⬇️ -->
+                <div class="relative dropdown-group">
+                    <button class="dropdown-toggle text-gray-700 hover:text-[#991547] transition font-medium text-sm flex items-center gap-1">
+                        Proyectos
+                        <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div class="dropdown-menu absolute top-full left-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 hidden">
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#proyectos{% else %}{% url 'info_general:inicio' %}#proyectos{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-rocket text-[#991547] w-5"></i> Megaproyectos
+                        </a>
+                        <a href="{% if request.resolver_match.url_name == 'inicio' %}#villahermosa2030{% else %}{% url 'info_general:inicio' %}#villahermosa2030{% endif %}" 
+                           class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                            <i class="fas fa-city text-[#D4A555] w-5"></i> Villahermosa 2030
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Feria Tabasco -->
+                <a href="{% if request.resolver_match.url_name == 'inicio' %}#feria{% else %}{% url 'info_general:inicio' %}#feria{% endif %}" 
+                   class="text-gray-700 hover:text-[#991547] transition font-medium text-sm flex items-center gap-1">
+                    <i class="fas fa-ticket-alt text-[#D4A555]"></i> Feria Tabasco
+                </a>
+                
+                <!-- ⬇️ DROPDOWN: Usuario (CORREGIDO) ⬇️ -->
+                {% if user.is_authenticated %}
+                    <div class="relative dropdown-group">
+                        <button class="dropdown-toggle text-gray-700 hover:text-[#991547] transition font-medium text-sm flex items-center gap-1">
+                            <i class="fas fa-user-circle mr-1"></i>
+                            {{ user.first_name|default:user.username }}
+                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                        </button>
+                        <div class="dropdown-menu absolute top-full right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 hidden">
+                            {% if user.perfil.es_admin %}
+                                <a href="{% url 'dashboard_admin' %}" class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                                    <i class="fas fa-chart-pie w-5"></i> Dashboard
+                                </a>
+                            {% else %}
+                                <!-- ✅ CORREGIDO: Ahora apunta al dashboard de ruta_emprendedor -->
+                                <a href="{% url 'ruta_emprendedor:dashboard' %}" class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                                    <i class="fas fa-tachometer-alt w-5"></i> Mi Panel
+                                </a>
+                                <!-- ✅ NUEVO: Enlace al expediente -->
+                                <a href="{% url 'ruta_emprendedor:mi_expediente' %}" class="dropdown-item block px-4 py-2 text-sm text-gray-700 hover:text-[#991547]">
+                                    <i class="fas fa-folder-open w-5"></i> Mi Expediente
+                                </a>
+                            {% endif %}
+                            <hr class="my-1 border-gray-100">
+                            <a href="{% url 'logout' %}" class="dropdown-item block px-4 py-2 text-sm text-red-600 hover:text-red-700">
+                                <i class="fas fa-sign-out-alt w-5"></i> Cerrar Sesión
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-gray-700 hover:text-[#991547] transition font-medium text-sm">
+                        <i class="fas fa-sign-in-alt mr-1"></i> Iniciar Sesión
+                    </a>
+                    <a href="{% url 'ruta_emprendedor:registro_rapido' %}" 
+                       class="bg-[#991547] hover:bg-[#771139] text-white px-5 py-2 rounded-full font-semibold transition text-sm shadow-lg hover:shadow-xl">
+                        <i class="fas fa-user-plus mr-2"></i>Registrarse
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Menú Móvil -->
+            <div class="flex items-center gap-3 lg:hidden">
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="text-[#991547] hover:text-[#771139] text-sm font-semibold">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </a>
+                {% endif %}
+                <button id="menuToggle" class="text-gray-700 hover:text-[#991547] transition p-2">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Menú Móvil Overlay -->
+<div id="mobileOverlay" class="mobile-overlay fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+<div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-80 h-full bg-white shadow-2xl z-50 lg:hidden overflow-y-auto">
+    <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <img src="{% static 'img/logo.svg' %}" alt="Gobierno de Tabasco" class="h-10 w-auto">
+            <span class="font-bold text-sm text-[#991547]">Menú</span>
+        </div>
+        <button id="closeMenu" class="text-gray-500 hover:text-[#991547] transition p-2">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+    </div>
+    
+    <div class="p-4 space-y-1">
+        <a href="{% url 'info_general:inicio' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+            <i class="fas fa-home w-6 text-[#991547]"></i> Inicio
+        </a>
+        
+        <button class="mobile-submenu-toggle w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium flex justify-between items-center">
+            <span><i class="fas fa-info-circle w-6 text-[#D4A555]"></i> Conoce Tabasco</span>
+            <i class="fas fa-chevron-right text-xs transition-transform"></i>
+        </button>
+        <div class="mobile-submenu pl-8 space-y-1 hidden">
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#ventajas{% else %}{% url 'info_general:inicio' %}#ventajas{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-star text-[#D4A555] w-4"></i> Ventajas Competitivas
+            </a>
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#infraestructura{% else %}{% url 'info_general:inicio' %}#infraestructura{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-road text-blue-500 w-4"></i> Infraestructura
+            </a>
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#agroindustria{% else %}{% url 'info_general:inicio' %}#agroindustria{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-seedling text-green-500 w-4"></i> Agroindustria
+            </a>
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#polos{% else %}{% url 'info_general:inicio' %}#polos{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-map-pin text-purple-500 w-4"></i> Polos de Inversión
+            </a>
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#talento{% else %}{% url 'info_general:inicio' %}#talento{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-user-graduate text-indigo-500 w-4"></i> Capital Humano
+            </a>
+        </div>
+        
+        <button class="mobile-submenu-toggle w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium flex justify-between items-center">
+            <span><i class="fas fa-rocket w-6 text-[#991547]"></i> Proyectos</span>
+            <i class="fas fa-chevron-right text-xs transition-transform"></i>
+        </button>
+        <div class="mobile-submenu pl-8 space-y-1 hidden">
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#proyectos{% else %}{% url 'info_general:inicio' %}#proyectos{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-rocket text-[#991547] w-4"></i> Megaproyectos
+            </a>
+            <a href="{% if request.resolver_match.url_name == 'inicio' %}#villahermosa2030{% else %}{% url 'info_general:inicio' %}#villahermosa2030{% endif %}" 
+               class="mobile-link block px-4 py-2 rounded-lg hover:bg-gray-50 transition text-sm text-gray-600">
+                <i class="fas fa-city text-[#D4A555] w-4"></i> Villahermosa 2030
+            </a>
+        </div>
+        
+        <a href="{% if request.resolver_match.url_name == 'inicio' %}#feria{% else %}{% url 'info_general:inicio' %}#feria{% endif %}" 
+           class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+            <i class="fas fa-ticket-alt w-6 text-[#D4A555]"></i> Feria Tabasco
+        </a>
+        
+        <hr class="my-3 border-gray-100">
+        
+        {% if user.is_authenticated %}
+            <div class="px-4 py-2 text-sm text-gray-500">
+                <i class="fas fa-user-circle mr-2"></i> {{ user.first_name|default:user.username }}
+            </div>
+            {% if user.perfil.es_admin %}
+                <a href="{% url 'dashboard_admin' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+                    <i class="fas fa-chart-pie w-6 text-[#991547]"></i> Dashboard
+                </a>
+            {% else %}
+                <!-- ✅ CORREGIDO: Ahora apunta al dashboard de ruta_emprendedor -->
+                <a href="{% url 'ruta_emprendedor:dashboard' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+                    <i class="fas fa-tachometer-alt w-6 text-[#991547]"></i> Mi Panel
+                </a>
+                <!-- ✅ NUEVO: Enlace al expediente -->
+                <a href="{% url 'ruta_emprendedor:mi_expediente' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+                    <i class="fas fa-folder-open w-6 text-[#991547]"></i> Mi Expediente
+                </a>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-red-600 font-medium">
+                <i class="fas fa-sign-out-alt w-6"></i> Cerrar Sesión
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="mobile-link block px-4 py-3 rounded-lg hover:bg-gray-50 transition text-gray-700 font-medium">
+                <i class="fas fa-sign-in-alt w-6 text-[#991547]"></i> Iniciar Sesión
+            </a>
+            <a href="{% url 'ruta_emprendedor:registro_rapido' %}" 
+               class="block px-4 py-3 rounded-lg bg-[#991547] text-white font-medium text-center hover:bg-[#771139] transition">
+                <i class="fas fa-user-plus mr-2"></i> Registrarse
+            </a>
+        {% endif %}
+    </div>
+    
+    <div class="p-4 border-t border-gray-100 mt-4">
+        <p class="text-xs text-gray-400 text-center">Gobierno de Tabasco</p>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestión de Empresarios{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl pt-20 md:pt-24 lg:pt-28">
+    <h1 class="text-3xl font-bold text-[#991547] mb-6">
+        <i class="fas fa-users mr-3"></i> Gestión de Empresarios
+    </h1>
+
+    <!-- Buscador -->
+    <form method="GET" class="mb-6 flex gap-4">
+        <input type="text" name="search" value="{{ search }}" 
+               placeholder="Buscar por nombre, email o giro..." 
+               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#991547] focus:border-[#991547] outline-none">
+        <button type="submit" class="bg-[#991547] text-white px-6 py-2 rounded-lg hover:bg-[#771139] transition">
+            <i class="fas fa-search mr-2"></i> Buscar
+        </button>
+        <a href="{% url 'dashboard_empresarios' %}" class="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100 transition">
+            <i class="fas fa-times"></i>
+        </a>
+    </form>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Nombre</th>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Email</th>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Giro</th>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Sector</th>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Etapa</th>
+                        <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for empresario in empresarios %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-medium">{{ empresario.nombre }}</td>
+                        <td class="py-3 px-4 text-sm">{{ empresario.email }}</td>
+                        <td class="py-3 px-4 text-sm">{{ empresario.giro_negocio|truncatechars:30 }}</td>
+                        <td class="py-3 px-4 text-sm">{{ empresario.get_sector_display }}</td>
+                        <td class="py-3 px-4 text-sm">{{ empresario.get_etapa_negocio_display }}</td>
+                        <td class="py-3 px-4 text-sm">{{ empresario.fecha_registro|date:"d/m/Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-gray-500">
+                            {% if search %}
+                            No se encontraron resultados para "{{ search }}"
+                            {% else %}
+                            No hay empresarios registrados
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t border-gray-200 text-sm text-gray-500">
+            Total: {{ total }} empresarios
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ etapa.nombre }} - Ruta del Emprendedor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tramite-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.25rem;
+        background: white;
+        cursor: pointer;
+    }
+    .tramite-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        border-color: #991547;
+    }
+    .tramite-card .icono-tramite {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    .estado-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    .estado-completado { background: #dcfce7; color: #16a34a; }
+    .estado-iniciado { background: #fef3c7; color: #d97706; }
+    .estado-pendiente { background: #f3f4f6; color: #6b7280; }
+    
+    .header-etapa {
+        background: linear-gradient(135deg, {{ etapa.color }}, {{ etapa.color }}dd);
+        border-radius: 16px;
+        padding: 2rem;
+        color: white;
+    }
+    .btn-volver {
+        display: inline-flex;
+        align-items: center;
+        color: white;
+        opacity: 0.8;
+        transition: all 0.3s ease;
+    }
+    .btn-volver:hover {
+        opacity: 1;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 pt-20">
+
+    <!-- Header -->
+    <div class="header-etapa">
+        <a href="{% url 'ruta_emprendedor:dashboard' %}" class="btn-volver mb-3">
+            <i class="fas fa-arrow-left mr-2"></i> Volver al dashboard
+        </a>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl"><i class="fas {{ etapa.icono }}"></i></span>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">{{ etapa.nombre }}</h1>
+                        <p class="text-white/80 text-sm mt-1 max-w-2xl">{{ etapa.descripcion }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center bg-white/15 rounded-xl px-6 py-3 backdrop-blur-sm">
+                <span class="text-2xl font-bold">{{ porcentaje }}%</span>
+                <span class="text-xs text-white/70 block">{{ completados }}/{{ total }} completados</span>
+                <div class="w-20 h-1 bg-white/30 rounded-full mx-auto mt-2 overflow-hidden">
+                    <div class="h-full bg-[#D4A555] rounded-full transition-all duration-500" 
+                         style="width: {{ porcentaje }}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de trámites -->
+    <div class="mt-8 space-y-4">
+        {% for item in tramites %}
+        <a href="{% url 'ruta_emprendedor:tramite_detalle' item.tramite.slug %}" class="block tramite-card">
+            <div class="flex items-start gap-4">
+                <div class="icono-tramite" style="background: {{ etapa.color }};">
+                    <i class="fas {{ item.tramite.icono }}"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-semibold text-gray-800">{{ item.tramite.nombre }}</h3>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-600">
+                                    {{ item.tramite.get_nivel_display }}
+                                </span>
+                                <span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-600">
+                                    {{ item.tramite.dependencia }}
+                                </span>
+                                {% if item.tramite.tiempo_resolucion %}
+                                <span class="text-xs text-gray-400">
+                                    ⏱️ {{ item.tramite.tiempo_resolucion }}
+                                </span>
+                                {% endif %}
+                                {% if item.tramite.tipo == 'OBLIGATORIO' %}
+                                <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                                    Obligatorio
+                                </span>
+                                {% elif item.tramite.tipo == 'RECOMENDADO' %}
+                                <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">
+                                    Recomendado
+                                </span>
+                                {% else %}
+                                <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
+                                    Opcional
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="estado-badge estado-{{ item.estado|lower }}">
+                            {{ item.progreso.get_estado_display|default:"Pendiente" }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-1">{{ item.tramite.descripcion|truncatechars:150 }}</p>
+                    <div class="flex items-center gap-4 mt-3 flex-wrap">
+                        {% if item.tramite.costo %}
+                        <span class="text-sm text-gray-600">
+                            <i class="fas fa-coins text-[#D4A555]"></i> {{ item.tramite.costo }}
+                        </span>
+                        {% endif %}
+                        <span class="text-sm text-[#991547] font-medium">
+                            Ver detalles <i class="fas fa-arrow-right ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="text-center py-12 bg-white rounded-xl">
+            <i class="fas fa-inbox text-5xl text-gray-300 mb-4 block"></i>
+            <h3 class="text-xl font-medium text-gray-500">No hay trámites en esta etapa</h3>
+            <p class="text-gray-400">Vuelve más tarde para ver los trámites disponibles</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

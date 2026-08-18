@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Administrativo{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ESTILOS GENERALES ===== */
+    .dashboard-header {
+        background: linear-gradient(135deg, #991547 0%, #771139 50%, #4a0a22 100%);
+        border-radius: 20px;
+        padding: 2rem 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(212,165,85,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    .dashboard-header .content { position: relative; z-index: 2; }
+    .dashboard-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: white;
+    }
+    .dashboard-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1rem;
+    }
+    
+    /* ===== BOTONES ===== */
+    .btn-dashboard {
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-dashboard i { font-size: 1rem; }
+    .btn-primary {
+        background: white;
+        color: #991547;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255,255,255,0.25);
+    }
+    .btn-outline {
+        background: rgba(255,255,255,0.12);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+        background: rgba(255,255,255,0.2);
+        transform: translateY(-2px);
+    }
+    .btn-outline-light {
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.8);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-outline-light:hover {
+        background: rgba(255,255,255,0.15);
+        color: white;
+        transform: translateY(-2px);
+    }
+    .btn-success {
+        background: #10b981;
+        color: white;
+    }
+    .btn-success:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16,185,129,0.3);
+    }
+    
+    /* ===== STATS CARDS ===== */
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        transition: all 0.3s;
+        border: 1px solid rgba(0,0,0,0.04);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(153,21,71,0.1);
+    }
+    .stat-card .number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    .stat-card .label {
+        font-size: 0.8rem;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    .stat-card .icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .stat-card .icon-wrapper.purple { background: rgba(153,21,71,0.1); color: #991547; }
+    .stat-card .icon-wrapper.green { background: rgba(16,185,129,0.1); color: #10b981; }
+    .stat-card .icon-wrapper.blue { background: rgba(59,130,246,0.1); color: #3b82f6; }
+    .stat-card .icon-wrapper.yellow { background: rgba(234,179,8,0.1); color: #eab308; }
+    .stat-card .icon-wrapper.red { background: rgba(239,68,68,0.1); color: #ef4444; }
+    .stat-card .icon-wrapper.orange { background: rgba(245,158,11,0.1); color: #f59e0b; }
+    
+    .stat-card .trend {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.15rem 0.6rem;
+        border-radius: 20px;
+    }
+    .stat-card .trend.up { background: #dcfce7; color: #16a34a; }
+    .stat-card .trend.down { background: #fee2e2; color: #dc2626; }
+    .stat-card .trend.pending { background: #fef3c7; color: #d97706; }
+    
+    /* ===== CARDS DE SECCIONES ===== */
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        border: 1px solid rgba(0,0,0,0.04);
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .section-card:hover {
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .section-card .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #991547;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    /* ===== TABLA ===== */
+    .table-container { overflow-x: auto; }
+    .table-container table { width: 100%; border-collapse: collapse; }
+    .table-container th {
+        text-align: left;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid #f3f4f6;
+    }
+    .table-container td {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.85rem;
+        border-bottom: 1px solid #f3f4f6;
+        color: #374151;
+    }
+    .table-container tr:hover td { background: #faf5f7; }
+    
+    /* ===== ETIQUETAS DE ESTADO ===== */
+    .estado-badge {
+        padding: 0.15rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .estado-badge.pendiente { background: #fef3c7; color: #92400e; }
+    .estado-badge.confirmada { background: #d1fae5; color: #065f46; }
+    .estado-badge.cancelada { background: #fee2e2; color: #991b1b; }
+    .estado-badge.completada { background: #dbeafe; color: #1e40af; }
+    .estado-badge.no_asistio { background: #f3f4f6; color: #4b5563; }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .dashboard-header h1 { font-size: 1.6rem; }
+        .dashboard-header { padding: 1.5rem; }
+        .stat-card .number { font-size: 1.8rem; }
+        .btn-dashboard { font-size: 0.75rem; padding: 0.4rem 1rem; }
+        .dashboard-header .flex { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+        .dashboard-header .flex .flex { justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl pt-20 md:pt-24 lg:pt-28">
+
+    <!-- ===== HEADER ===== -->
+    <div class="dashboard-header">
+        <div class="content">
+            <div class="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1>
+                        <i class="fas fa-chart-pie mr-3"></i> Dashboard Administrativo
+                    </h1>
+                    <p>Gestiona trámites, municipios, empresarios y citas desde un solo lugar</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{% url 'dashboard_municipios' %}" class="btn-dashboard btn-primary">
+                        <i class="fas fa-city"></i> Municipios
+                    </a>
+                    <a href="{% url 'dashboard_tramites' %}" class="btn-dashboard btn-outline">
+                        <i class="fas fa-file-alt"></i> Trámites
+                    </a>
+                    <a href="{% url 'dashboard_empresarios' %}" class="btn-dashboard btn-outline-light">
+                        <i class="fas fa-users"></i> Empresarios
+                    </a>
+                    <a href="{% url 'citas:dashboard_citas' %}" class="btn-dashboard btn-outline-light">
+                        <i class="fas fa-calendar-check"></i> Citas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== STATS ===== -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-[#991547]">{{ total_tramites }}</div>
+                    <div class="label">Trámites activos</div>
+                </div>
+                <div class="icon-wrapper purple">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-green-600">{{ total_empresarios }}</div>
+                    <div class="label">Empresarios</div>
+                </div>
+                <div class="icon-wrapper green">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-blue-600">{{ total_asignaciones }}</div>
+                    <div class="label">Asignaciones</div>
+                </div>
+                <div class="icon-wrapper blue">
+                    <i class="fas fa-link"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-yellow-600">{{ total_usuarios }}</div>
+                    <div class="label">Usuarios</div>
+                </div>
+                <div class="icon-wrapper yellow">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="number text-[#991547]">{{ total_citas }}</div>
+                    <div class="label">Citas agendadas</div>
+                </div>
+                <div class="icon-wrapper orange">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GRÁFICOS ===== -->
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <!-- Trámites por tipo -->
+        <div class="section-card">
+            <div class="card-title">
+                <i class="fas fa-chart-bar"></i> Trámites por tipo
+            </div>
+            <div class="space-y-3">
+                {% for tipo in tramites_por_tipo %}
+                <div class="flex items-center">
+                    <span class="w-28 text-sm font-medium truncate">{{ tipo.tipo_tramite|capfirst }}</span>
+                    <div class="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-[#991547] rounded-full" style="width:{% widthratio tipo.total total_tramites 100 %}%"></div>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-600 font-semibold min-w-[2rem] text-right">{{ tipo.total }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-4">No hay trámites registrados</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Trámites más asignados -->
+        <div class="section-card">
+            <div class="card-title">
+                <i class="fas fa-fire"></i> Trámites más asignados
+            </div>
+            <div class="space-y-2">
+                {% for tramite in tramites_populares %}
+                <div class="flex justify-between items-center border-b border-gray-100 py-2">
+                    <span class="font-medium text-sm">{{ tramite.tramite__nombre|truncatechars:40 }}</span>
+                    <span class="bg-[#991547]/10 text-[#991547] px-3 py-1 rounded-full text-xs font-bold">
+                        {{ tramite.total }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-4">No hay asignaciones aún</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CITAS RECIENTES ===== -->
+    <div class="section-card mb-6">
+        <div class="card-title flex justify-between items-center">
+            <span>
+                <i class="fas fa-calendar-check mr-2"></i> Citas recientes
+            </span>
+            <a href="{% url 'citas:mis_citas' %}" class="text-sm text-[#991547] hover:text-[#771139] font-medium">
+                Ver todas <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Servicio</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Municipio</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas_recientes %}
+                    <tr>
+                        <td class="font-medium">{{ cita.nombre }}</td>
+                        <td class="text-sm">{{ cita.servicio.nombre|truncatechars:25 }}</td>
+                        <td class="text-sm">{{ cita.fecha|date:"d/m/Y" }}</td>
+                        <td class="text-sm">{{ cita.hora|time:"H:i" }}</td>
+                        <td class="text-sm">{{ cita.municipio.nombre|default:"No especificado" }}</td>
+                        <td>
+                            <span class="estado-badge {{ cita.estado }}">
+                                <i class="fas 
+                                    {% if cita.estado == 'pendiente' %}fa-clock
+                                    {% elif cita.estado == 'confirmada' %}fa-check-circle
+                                    {% elif cita.estado == 'cancelada' %}fa-times-circle
+                                    {% elif cita.estado == 'completada' %}fa-check-circle
+                                    {% else %}fa-question-circle{% endif %} mr-1">
+                                </i>
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-6 text-gray-500">No hay citas agendadas aún</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== EMPRESARIOS RECIENTES ===== -->
+    <div class="section-card">
+        <div class="card-title">
+            <i class="fas fa-user-plus"></i> Empresarios recientes (últimos 7 días)
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Giro</th>
+                        <th>Sector</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for empresario in empresarios_recientes %}
+                    <tr>
+                        <td class="font-medium">{{ empresario.nombre }}</td>
+                        <td class="text-sm">{{ empresario.giro_negocio|truncatechars:30 }}</td>
+                        <td class="text-sm">{{ empresario.get_sector_display }}</td>
+                        <td class="text-sm">{{ empresario.fecha_registro|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-6 text-gray-500">No hay empresarios registrados recientemente</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+/* ============================================
+   INDICADORES CLAVE - Con textura
+   ============================================ */
+
+.section-indicadores {
+    background-color: #991547;
+    background-image: url('/static/images/texturas/TEXTURAS GOBIERNO_Mesa de trabajo ROJO 1.png');
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: overlay;
+    opacity: 0.95;
+    position: relative;
+}
+
+.section-indicadores::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(153, 21, 71, 0.85);
+    z-index: 1;
+}
+
+.section-indicadores > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Números en color oro */
+.numero-indicador {
+    color: #DDC9A3;
+    font-weight: 700;
+}
+
+/* Texto en blanco */
+.texto-indicador {
+    color: #ffffff;
+}
+
+/* Fuente en gris claro */
+.fuente-indicador {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.7rem;
+}

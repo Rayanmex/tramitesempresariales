@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Preselección de Trámites - Ruta del Emprendedor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-header {
+        background: linear-gradient(135deg, #991547 0%, #4a0a22 100%);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        color: white;
+        margin-bottom: 2rem;
+    }
+    .section-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    .section-header p {
+        color: rgba(255,255,255,0.8);
+        font-size: 1rem;
+        margin-top: 0.3rem;
+    }
+    
+    .categoria-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .categoria-card .categoria-header {
+        padding: 1rem 1.5rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .categoria-card .categoria-header h2 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .categoria-card .categoria-header .badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    .badge-federal { background: #dbeafe; color: #2563eb; }
+    .badge-estatal { background: #fef3c7; color: #d97706; }
+    .badge-municipal { background: #dcfce7; color: #16a34a; }
+    
+    .tramite-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1.5rem;
+        border-bottom: 1px solid #f3f4f6;
+        transition: all 0.2s ease;
+    }
+    .tramite-item:hover {
+        background: #fafafa;
+    }
+    .tramite-item:last-child {
+        border-bottom: none;
+    }
+    .tramite-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #991547;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .tramite-item .tramite-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .tramite-item .tramite-info .nombre {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.95rem;
+    }
+    .tramite-item .tramite-info .dependencia {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 0.1rem;
+    }
+    .tramite-item .tramite-info .razones {
+        font-size: 0.7rem;
+        color: #6b7280;
+        margin-top: 0.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+    }
+    .tramite-item .tramite-info .razones .razon-tag {
+        background: #f3f4f6;
+        padding: 0.1rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.6rem;
+        color: #4b5563;
+        white-space: nowrap;
+    }
+    .tramite-item .tramite-info .razones .razon-tag i {
+        color: #991547;
+        margin-right: 0.2rem;
+    }
+    .tramite-item .tramite-contacto {
+        font-size: 0.7rem;
+        color: #6b7280;
+        text-align: right;
+        flex-shrink: 0;
+    }
+    .tramite-item .tramite-contacto i {
+        color: #991547;
+    }
+    .tramite-item .tramite-contacto .telefono {
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .puntaje-badge {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.6rem;
+        border-radius: 20px;
+        font-weight: 700;
+        flex-shrink: 0;
+        background: #fdf2f5;
+        color: #991547;
+        border: 1px solid #fce4ec;
+    }
+    .puntaje-badge.alto {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+    .puntaje-badge.medio {
+        background: #fef3c7;
+        color: #d97706;
+        border-color: #fde68a;
+    }
+    .puntaje-badge.bajo {
+        background: #f3f4f6;
+        color: #6b7280;
+        border-color: #e5e7eb;
+    }
+    
+    .prioridad-tag {
+        font-size: 0.6rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    .prioridad-tag.alta {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    .prioridad-tag.media {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .prioridad-tag.baja {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+    
+    .btn-seleccionar {
+        padding: 0.5rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-seleccionar.primario {
+        background: #991547;
+        color: white;
+    }
+    .btn-seleccionar.primario:hover {
+        background: #771139;
+        transform: scale(1.02);
+        box-shadow: 0 8px 30px rgba(153,21,71,0.3);
+    }
+    .btn-seleccionar.secundario {
+        background: #f3f4f6;
+        color: #1f2937;
+        border: 1px solid #e5e7eb;
+    }
+    .btn-seleccionar.secundario:hover {
+        background: #e5e7eb;
+    }
+    
+    .seleccionar-todos {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+    .seleccionar-todos input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #991547;
+        cursor: pointer;
+    }
+    
+    @media (max-width: 768px) {
+        .section-header {
+            padding: 1.2rem 1.5rem;
+        }
+        .section-header h1 {
+            font-size: 1.4rem;
+        }
+        .tramite-item {
+            flex-wrap: wrap;
+            padding: 0.8rem 1rem;
+        }
+        .tramite-item .tramite-contacto {
+            text-align: left;
+            width: 100%;
+            margin-left: 2rem;
+        }
+        .tramite-item .tramite-info .razones {
+            flex-wrap: wrap;
+        }
+        .categoria-card .categoria-header {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="container mx-auto px-4 py-6 max-w-5xl pt-20 md:pt-24 lg:pt-28">
+
+        <!-- Header -->
+        <div class="section-header">
+            <div class="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1><i class="fas fa-check-double mr-3"></i>Selecciona tus Trámites</h1>
+                    <p>Basado en tus respuestas, te recomendamos los siguientes trámites. Selecciona los que necesitas para tu negocio.</p>
+                </div>
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-medium">
+                    {{ total_recomendados }} trámites recomendados
+                </span>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 mt-4">
+                <span class="bg-white/10 px-3 py-1 rounded-full text-sm">
+                    <i class="fas fa-circle text-blue-400 mr-1"></i> Federales: {{ total_federales }}
+                </span>
+                <span class="bg-white/10 px-3 py-1 rounded-full text-sm">
+                    <i class="fas fa-circle text-amber-400 mr-1"></i> Estatales: {{ total_estatales }}
+                </span>
+                <span class="bg-white/10 px-3 py-1 rounded-full text-sm">
+                    <i class="fas fa-circle text-green-400 mr-1"></i> Municipales: {{ total_municipales }}
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'ruta_emprendedor:guardar_preseleccion' %}" id="formPreseleccion">
+            {% csrf_token %}
+            
+            <!-- ===== TRÁMITES FEDERALES ===== -->
+            {% if tramites_agrupados.federal %}
+            <div class="categoria-card">
+                <div class="categoria-header">
+                    <div class="flex items-center gap-3">
+                        <h2><i class="fas fa-circle text-blue-500 mr-2"></i>Federales</h2>
+                        <span class="badge badge-federal">{{ tramites_agrupados.federal|length }}</span>
+                    </div>
+                    <label class="seleccionar-todos">
+                        <input type="checkbox" class="seleccionar-grupo" data-grupo="federal">
+                        Seleccionar todos
+                    </label>
+                </div>
+                <div class="tramites-lista">
+                    {% for item in tramites_agrupados.federal %}
+                    <div class="tramite-item">
+                        <input type="checkbox" name="tramites_seleccionados" value="{{ item.tramite.id }}" 
+                            class="tramite-checkbox grupo-federal" {% if item.seleccionado %}checked{% endif %}>
+                        <div class="tramite-info">
+                            <div class="nombre">{{ item.tramite.nombre }}</div>
+                            <div class="dependencia">{{ item.tramite.dependencia }}</div>
+                            <!-- ===== RAZONES DE ASIGNACIÓN ===== -->
+                            {% if item.razones %}
+                            <div class="razones">
+                                <i class="fas fa-lightbulb text-xs" style="color: #991547;"></i>
+                                {% for razon in item.razones|slice:":2" %}
+                                    <span class="razon-tag"><i class="fas fa-check-circle"></i> {{ razon }}</span>
+                                {% endfor %}
+                                {% if item.razones|length > 2 %}
+                                    <span class="razon-tag" style="background: #991547; color: white;">+{{ item.razones|length|add:"-2" }} más</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="prioridad-tag {% if item.prioridad == 1 %}alta{% elif item.prioridad == 2 %}media{% else %}baja{% endif %}">
+                                {% if item.prioridad == 1 %}
+                                    <i class="fas fa-exclamation-circle mr-1"></i>Alta
+                                {% elif item.prioridad == 2 %}
+                                    <i class="fas fa-clock mr-1"></i>Media
+                                {% else %}
+                                    <i class="fas fa-chevron-right mr-1"></i>Baja
+                                {% endif %}
+                            </span>
+                            <span class="puntaje-badge {% if item.peso >= 70 %}alto{% elif item.peso >= 40 %}medio{% else %}bajo{% endif %}">
+                                {{ item.peso|floatformat:0 }} pts
+                            </span>
+                        </div>
+                        <div class="tramite-contacto">
+                            <div><i class="fas fa-clock mr-1"></i>{{ item.tramite.tiempo_promedio_resolucion|default:"Variable" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ===== TRÁMITES ESTATALES ===== -->
+            {% if tramites_agrupados.estatal %}
+            <div class="categoria-card">
+                <div class="categoria-header">
+                    <div class="flex items-center gap-3">
+                        <h2><i class="fas fa-circle text-amber-500 mr-2"></i>Estatales</h2>
+                        <span class="badge badge-estatal">{{ tramites_agrupados.estatal|length }}</span>
+                    </div>
+                    <label class="seleccionar-todos">
+                        <input type="checkbox" class="seleccionar-grupo" data-grupo="estatal">
+                        Seleccionar todos
+                    </label>
+                </div>
+                <div class="tramites-lista">
+                    {% for item in tramites_agrupados.estatal %}
+                    <div class="tramite-item">
+                        <input type="checkbox" name="tramites_seleccionados" value="{{ item.tramite.id }}" 
+                            class="tramite-checkbox grupo-estatal" {% if item.seleccionado %}checked{% endif %}>
+                        <div class="tramite-info">
+                            <div class="nombre">{{ item.tramite.nombre }}</div>
+                            <div class="dependencia">{{ item.tramite.dependencia }}</div>
+                            <!-- ===== RAZONES DE ASIGNACIÓN ===== -->
+                            {% if item.razones %}
+                            <div class="razones">
+                                <i class="fas fa-lightbulb text-xs" style="color: #991547;"></i>
+                                {% for razon in item.razones|slice:":2" %}
+                                    <span class="razon-tag"><i class="fas fa-check-circle"></i> {{ razon }}</span>
+                                {% endfor %}
+                                {% if item.razones|length > 2 %}
+                                    <span class="razon-tag" style="background: #991547; color: white;">+{{ item.razones|length|add:"-2" }} más</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="prioridad-tag {% if item.prioridad == 1 %}alta{% elif item.prioridad == 2 %}media{% else %}baja{% endif %}">
+                                {% if item.prioridad == 1 %}
+                                    <i class="fas fa-exclamation-circle mr-1"></i>Alta
+                                {% elif item.prioridad == 2 %}
+                                    <i class="fas fa-clock mr-1"></i>Media
+                                {% else %}
+                                    <i class="fas fa-chevron-right mr-1"></i>Baja
+                                {% endif %}
+                            </span>
+                            <span class="puntaje-badge {% if item.peso >= 70 %}alto{% elif item.peso >= 40 %}medio{% else %}bajo{% endif %}">
+                                {{ item.peso|floatformat:0 }} pts
+                            </span>
+                        </div>
+                        <div class="tramite-contacto">
+                            <div><i class="fas fa-clock mr-1"></i>{{ item.tramite.tiempo_promedio_resolucion|default:"Variable" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ===== TRÁMITES MUNICIPALES ===== -->
+            {% if tramites_agrupados.municipal %}
+            <div class="categoria-card">
+                <div class="categoria-header">
+                    <div class="flex items-center gap-3">
+                        <h2><i class="fas fa-circle text-green-500 mr-2"></i>Municipales</h2>
+                        <span class="badge badge-municipal">{{ tramites_agrupados.municipal|length }}</span>
+                    </div>
+                    <label class="seleccionar-todos">
+                        <input type="checkbox" class="seleccionar-grupo" data-grupo="municipal">
+                        Seleccionar todos
+                    </label>
+                </div>
+                <div class="tramites-lista">
+                    {% for item in tramites_agrupados.municipal %}
+                    <div class="tramite-item">
+                        <input type="checkbox" name="tramites_seleccionados" value="{{ item.tramite.id }}" 
+                            class="tramite-checkbox grupo-municipal" {% if item.seleccionado %}checked{% endif %}>
+                        <div class="tramite-info">
+                            <div class="nombre">{{ item.tramite.nombre }}</div>
+                            <div class="dependencia">{{ item.tramite.dependencia }}</div>
+                            <!-- ===== RAZONES DE ASIGNACIÓN ===== -->
+                            {% if item.razones %}
+                            <div class="razones">
+                                <i class="fas fa-lightbulb text-xs" style="color: #991547;"></i>
+                                {% for razon in item.razones|slice:":2" %}
+                                    <span class="razon-tag"><i class="fas fa-check-circle"></i> {{ razon }}</span>
+                                {% endfor %}
+                                {% if item.razones|length > 2 %}
+                                    <span class="razon-tag" style="background: #991547; color: white;">+{{ item.razones|length|add:"-2" }} más</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="prioridad-tag {% if item.prioridad == 1 %}alta{% elif item.prioridad == 2 %}media{% else %}baja{% endif %}">
+                                {% if item.prioridad == 1 %}
+                                    <i class="fas fa-exclamation-circle mr-1"></i>Alta
+                                {% elif item.prioridad == 2 %}
+                                    <i class="fas fa-clock mr-1"></i>Media
+                                {% else %}
+                                    <i class="fas fa-chevron-right mr-1"></i>Baja
+                                {% endif %}
+                            </span>
+                            <span class="puntaje-badge {% if item.peso >= 70 %}alto{% elif item.peso >= 40 %}medio{% else %}bajo{% endif %}">
+                                {{ item.peso|floatformat:0 }} pts
+                            </span>
+                        </div>
+                        <div class="tramite-contacto">
+                            {% if item.tramite.telefono %}
+                            <div><i class="fas fa-phone mr-1"></i><span class="telefono">{{ item.tramite.telefono }}</span></div>
+                            {% endif %}
+                            <div><i class="fas fa-clock mr-1"></i>{{ item.tramite.tiempo_promedio_resolucion|default:"Variable" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Botones de acción -->
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 pt-6 border-t border-gray-200">
+                <div>
+                    <span id="seleccionadosCount" class="text-sm text-gray-500">
+                        0 trámites seleccionados
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'ruta_emprendedor:dashboard' %}" class="btn-seleccionar secundario">
+                        <i class="fas fa-times mr-2"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn-seleccionar primario" id="btnGuardar">
+                        <i class="fas fa-save mr-2"></i> Guardar y continuar
+                    </button>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.tramite-checkbox');
+    const seleccionadosCount = document.getElementById('seleccionadosCount');
+    const form = document.getElementById('formPreseleccion');
+    
+    // Actualizar contador
+    function actualizarContador() {
+        const seleccionados = document.querySelectorAll('.tramite-checkbox:checked').length;
+        seleccionadosCount.textContent = `${seleccionados} trámites seleccionados`;
+    }
+    
+    // Seleccionar/deseleccionar todos en un grupo
+    document.querySelectorAll('.seleccionar-grupo').forEach(function(btn) {
+        btn.addEventListener('change', function() {
+            const grupo = this.dataset.grupo;
+            const checkboxesGrupo = document.querySelectorAll(`.grupo-${grupo}`);
+            checkboxesGrupo.forEach(function(cb) {
+                cb.checked = btn.checked;
+            });
+            actualizarContador();
+        });
+    });
+    
+    // Actualizar contador cuando cambia un checkbox individual
+    checkboxes.forEach(function(cb) {
+        cb.addEventListener('change', function() {
+            actualizarContador();
+            // Actualizar estado del "seleccionar todos" del grupo
+            const grupo = this.className.split(' ').find(c => c.startsWith('grupo-'));
+            if (grupo) {
+                const checkboxesGrupo = document.querySelectorAll(`.${grupo}`);
+                const todos = document.querySelectorAll(`.${grupo}:checked`).length;
+                const btnSeleccionar = document.querySelector(`.seleccionar-grupo[data-grupo="${grupo.replace('grupo-', '')}"]`);
+                if (btnSeleccionar) {
+                    btnSeleccionar.checked = todos === checkboxesGrupo.length;
+                }
+            }
+        });
+    });
+    
+    // Validar antes de enviar
+    form.addEventListener('submit', function(e) {
+        const seleccionados = document.querySelectorAll('.tramite-checkbox:checked').length;
+        if (seleccionados === 0) {
+            e.preventDefault();
+            alert('⚠️ Selecciona al menos un trámite para continuar.');
+        }
+    });
+    
+    // Inicializar contador
+    actualizarContador();
+});
+</script>
+{% endblock %}

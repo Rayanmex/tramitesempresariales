@@ -1,0 +1,401 @@
+<!-- templates/ruta_emprendedor/dashboard.html -->
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Ruta de Trámites{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ============================================
+       BANNER SUTIL (sin romper nada)
+       ============================================ */
+    .banner-sutil {
+        background: #fdf8f5;
+        border-left: 4px solid #991547;
+        border-radius: 8px;
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.8rem;
+        color: #4a3a33;
+        border-top: 1px solid #f0ece7;
+        border-right: 1px solid #f0ece7;
+        border-bottom: 1px solid #f0ece7;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .banner-sutil .icono {
+        color: #991547;
+        font-size: 1rem;
+        margin-top: 0.1rem;
+        flex-shrink: 0;
+    }
+    .banner-sutil strong {
+        color: #991547;
+    }
+    .banner-sutil .texto {
+        line-height: 1.5;
+    }
+
+    /* ============================================
+       ENCABEZADO ROJO INSTITUCIONAL
+       ============================================ */
+    .header-rojo {
+        background: #991547;
+        background-image: url('/static/images/texturas/rextangulo rojo.png');
+        background-size: cover;
+        background-position: center;
+        border-radius: 16px;
+        padding: 2rem 2.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(153, 21, 71, 0.25);
+    }
+    .header-rojo .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(153, 21, 71, 0.75);
+        border-radius: 16px;
+        z-index: 1;
+    }
+    .header-rojo .contenido {
+        position: relative;
+        z-index: 2;
+    }
+    .header-rojo .titulo {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.25rem;
+    }
+    .header-rojo .titulo i {
+        color: #C49955;
+        margin-right: 0.5rem;
+    }
+    .header-rojo .subtitulo {
+        color: #F5E6D3;
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
+    }
+    .header-rojo .subtitulo strong {
+        color: #DDC9A3;
+    }
+    .header-rojo .resumen {
+        color: #E5D5C8;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        opacity: 0.9;
+    }
+    .header-rojo .resumen strong {
+        color: #C49955;
+    }
+
+    /* ============================================
+       ESTADÍSTICAS - COLUMNAS
+       ============================================ */
+    .stats-columns {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+    .stats-columns .numero {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .stats-columns .numero.primario { color: #991547; }
+    .stats-columns .numero.verde { color: #10B981; }
+    .stats-columns .numero.amarillo { color: #F59E0B; }
+    .stats-columns .numero.gris { color: #6B7280; }
+    .stats-columns .label {
+        font-size: 0.8rem;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    .stats-columns .sub {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 0.15rem;
+    }
+
+    /* ============================================
+       PROGRESO
+       ============================================ */
+    .progress-box {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #f0ece7;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .progress-box .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    .progress-box .label {
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+    .progress-box .percent {
+        font-weight: 700;
+        color: #991547;
+        font-size: 0.9rem;
+    }
+    .progress-box .bar {
+        width: 100%;
+        height: 6px;
+        background: #f3f4f6;
+        border-radius: 9999px;
+        overflow: hidden;
+    }
+    .progress-box .fill {
+        height: 100%;
+        background: linear-gradient(90deg, #C49955, #991547);
+        border-radius: 9999px;
+        transition: width 0.6s ease;
+    }
+
+    /* ============================================
+       BOTONES CENTRADOS
+       ============================================ */
+    .botones-centrados {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+    .btn-expediente {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem 2.5rem;
+        background: linear-gradient(135deg, #fdf8f5 0%, #f5ede6 100%);
+        border: 2px solid #991547;
+        border-radius: 12px;
+        color: #991547;
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        min-width: 220px;
+        box-shadow: 0 4px 12px rgba(153, 21, 71, 0.1);
+    }
+    .btn-expediente:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 24px rgba(153, 21, 71, 0.2);
+        text-decoration: none;
+        color: #991547;
+    }
+    .btn-recomendaciones {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem 2.5rem;
+        background: linear-gradient(90deg, #991547 0%, #771139 100%);
+        border: 2px solid #991547;
+        border-radius: 12px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        min-width: 220px;
+        box-shadow: 0 4px 12px rgba(153, 21, 71, 0.25);
+    }
+    .btn-recomendaciones:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 28px rgba(153, 21, 71, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+
+    /* ============================================
+       RECOMENDACIONES
+       ============================================ */
+    .recomendaciones-titulo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.75rem;
+    }
+    .recomendaciones-titulo i {
+        color: #991547;
+    }
+    .recomendacion-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        border: 1px solid #f0ece7;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+    }
+    .recomendacion-card:hover {
+        border-color: #991547;
+        box-shadow: 0 4px 12px rgba(153, 21, 71, 0.06);
+    }
+    .recomendacion-card .icono {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fdf2f6;
+        color: #991547;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .recomendacion-card .contenido {
+        flex: 1;
+    }
+    .recomendacion-card .titulo {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    .recomendacion-card .descripcion {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+    .recomendacion-card .link {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #991547;
+        flex-shrink: 0;
+        text-decoration: none;
+    }
+    .recomendacion-card .link:hover {
+        color: #7a1039;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl">
+
+    <!-- ============================================================
+    BANNER SUTIL
+    ============================================================ -->
+    <div class="banner-sutil">
+        <span class="icono"><i class="fas fa-info-circle"></i></span>
+        <div class="texto">
+            <strong>Tabasco INVEST</strong> es un instrumento de orientación y vinculación, 
+            alineado con las atribuciones de la <strong>Secretaría de Turismo y Desarrollo Económico</strong>. 
+            La herramienta permite acercar <strong>información útil</strong> y señalar las posibles 
+            <strong>dependencias o autoridades competentes</strong> para la atención de trámites específicos.
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ENCABEZADO ROJO
+    ============================================================ -->
+    <div class="header-rojo">
+        <div class="overlay"></div>
+        <div class="contenido">
+            <h1 class="titulo">
+                <i class="fas fa-rocket"></i> Mi Ruta de Emprendedor
+            </h1>
+            <p class="subtitulo">
+                ¡Hola, <strong>{{ nombre_usuario|default:"Emprendedor" }}</strong>!
+                Estás invirtiendo en <strong>{{ municipio|default:"Tabasco" }}</strong>. 
+                Sigue tu ruta paso a paso para formalizar tu negocio en Tabasco.
+            </p>
+            <p class="resumen">
+                {{ estadisticas.completados|default:"0" }} de {{ estadisticas.total|default:"0" }} trámites completados
+                | {{ estadisticas.porcentaje|default:"0" }}% de avance
+                | Puntaje promedio: <strong>{{ estadisticas.puntaje_promedio|floatformat:0|default:"0" }} pts</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ESTADÍSTICAS - 4 COLUMNAS
+    ============================================================ -->
+    <div class="stats-columns">
+        <div>
+            <div class="numero primario">{{ estadisticas.total|default:"0" }}</div>
+            <div class="label">Trámites totales</div>
+        </div>
+        <div>
+            <div class="numero verde">{{ estadisticas.completados|default:"0" }}</div>
+            <div class="label">Completados</div>
+        </div>
+        <div>
+            <div class="numero amarillo">{{ estadisticas.en_progreso|default:"0" }}</div>
+            <div class="label">En progreso</div>
+        </div>
+        <div>
+            <div class="numero gris">{{ estadisticas.pendientes|default:"0" }}</div>
+            <div class="label">Pendientes</div>
+            <div class="sub">{{ estadisticas.puntaje_promedio|floatformat:0|default:"0" }} pts promedio</div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    PROGRESO
+    ============================================================ -->
+    <div class="progress-box">
+        <div class="header">
+            <span class="label">Progreso total</span>
+            <span class="percent">{{ estadisticas.porcentaje|default:"0" }}%</span>
+        </div>
+        <div class="bar">
+            <div class="fill" style="width: {{ estadisticas.porcentaje|default:"0" }}%;"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    BOTONES CENTRADOS
+    ============================================================ -->
+    <div class="botones-centrados">
+        <a href="{% url 'ruta_emprendedor:mi_expediente' %}" class="btn-expediente">
+            <i class="fas fa-folder-open" style="font-size: 1.3rem;"></i>
+            Ver mi expediente
+        </a>
+        <a href="{% url 'ruta_emprendedor:preseleccion_tramites' %}" class="btn-recomendaciones">
+            <i class="fas fa-lightbulb" style="font-size: 1.3rem;"></i>
+            Ver recomendaciones
+        </a>
+    </div>
+
+    <!-- ============================================================
+    RECOMENDACIONES
+    ============================================================ -->
+    {% if recomendaciones %}
+    <div>
+        <h2 class="recomendaciones-titulo">
+            <i class="fas fa-lightbulb"></i> Recomendaciones para ti
+        </h2>
+        {% for rec in recomendaciones %}
+        <div class="recomendacion-card">
+            <div class="icono"><i class="fas {{ rec.icono }}"></i></div>
+            <div class="contenido">
+                <div class="titulo">{{ rec.titulo }}</div>
+                <div class="descripcion">{{ rec.descripcion }}</div>
+            </div>
+            <a href="{% url rec.url %}" class="link">
+                {{ rec.accion }} <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

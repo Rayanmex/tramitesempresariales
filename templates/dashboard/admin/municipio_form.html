@@ -1,0 +1,452 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo|default:"Editar Municipio" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s;
+    }
+    .form-section:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .form-section h3 {
+        color: #991547;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .form-section .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .form-section .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1rem;
+    }
+    .form-section label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.2rem;
+    }
+    .form-section input, .form-section select, .form-section textarea {
+        width: 100%;
+        padding: 0.4rem 0.6rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        background: white;
+    }
+    .form-section input:focus, .form-section select:focus, .form-section textarea:focus {
+        border-color: #991547;
+        box-shadow: 0 0 0 3px rgba(153,21,71,0.1);
+        outline: none;
+    }
+    .form-section .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        padding-top: 0.3rem;
+    }
+    .form-section .checkbox-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-weight: 400;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+    .form-section .checkbox-group input[type="checkbox"] {
+        width: 1rem;
+        height: 1rem;
+        accent-color: #991547;
+        cursor: pointer;
+    }
+    .form-section .help-text {
+        font-size: 0.65rem;
+        color: #6b7280;
+        margin-top: 0.1rem;
+    }
+    .btn-save {
+        background: #991547;
+        color: white;
+        padding: 0.6rem 2rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-save:hover {
+        background: #771139;
+        transform: scale(1.02);
+    }
+    .btn-cancel {
+        background: #e5e7eb;
+        color: #374151;
+        padding: 0.6rem 2rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-cancel:hover {
+        background: #d1d5db;
+    }
+    
+    /* Estilos específicos para la imagen */
+    .image-preview-container {
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 1rem;
+        background: #ffffff;
+        border-radius: 8px;
+        border: 2px dashed #e5e7eb;
+    }
+    .image-preview-container img {
+        max-width: 200px;
+        max-height: 150px;
+        border-radius: 8px;
+        border: 2px solid #e5e7eb;
+        object-fit: cover;
+    }
+    .image-preview-container .no-image {
+        color: #6b7280;
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        background: #f3f4f6;
+        border-radius: 8px;
+    }
+    .current-image-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+    .file-input-wrapper {
+        margin-top: 0.5rem;
+    }
+    .file-input-wrapper input[type="file"] {
+        padding: 0.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 400px;
+        background: white;
+    }
+    .file-input-wrapper input[type="file"]:hover {
+        border-color: #991547;
+    }
+    .image-info {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 0.3rem;
+    }
+    
+    @media (max-width: 768px) {
+        .form-section .grid-2, .form-section .grid-3 {
+            grid-template-columns: 1fr;
+        }
+        .image-preview-container img {
+            max-width: 150px;
+            max-height: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl pt-20 md:pt-24 lg:pt-28">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-[#991547]">
+            <i class="fas {% if municipio %}fa-edit{% else %}fa-plus-circle{% endif %} mr-3"></i> 
+            {{ titulo|default:"Editar Municipio" }}
+        </h1>
+        {% if municipio %}
+        <span class="text-sm text-gray-500">{{ municipio.nombre }}</span>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700 border border-green-200{% else %}bg-red-100 text-red-700 border border-red-200{% endif %}">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} mr-2"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">  <!-- IMPORTANTE: enctype para imágenes -->
+        {% csrf_token %}
+
+        <!-- ========== SECCIÓN: IMAGEN DEL MUNICIPIO ========== -->
+        <div class="form-section">
+            <h3>🖼️ Imagen del Municipio</h3>
+            <div>
+                <label for="id_imagen">Seleccionar imagen para la tarjeta</label>
+                <div class="file-input-wrapper">
+                    <input type="file" name="imagen" accept="image/*" id="id_imagen">
+                    <div class="image-info">
+                        <i class="fas fa-info-circle mr-1"></i> 
+                        Formatos: JPG, PNG, GIF, WebP. Tamaño recomendado: 800x600px (máx. 5MB)
+                    </div>
+                </div>
+                
+                <!-- Previsualización de la imagen actual -->
+                <div class="image-preview-container">
+                    <div>
+                        <span class="current-image-label">📷 Imagen actual:</span>
+                        {% if municipio and municipio.imagen %}
+                            <img src="{{ municipio.imagen.url }}" alt="Imagen de {{ municipio.nombre }}" id="preview-image">
+                            <div class="image-info mt-2">
+                                <i class="fas fa-check-circle text-green-600 mr-1"></i> 
+                                Imagen cargada. Sube una nueva para reemplazarla.
+                            </div>
+                        {% else %}
+                            <div class="no-image" id="no-image-placeholder">
+                                <i class="fas fa-image mr-2"></i> 
+                                No hay imagen asignada
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                     <!-- En la sección de imagen, después de la previsualización -->
+                    {% if municipio.imagen %}
+                    <div class="mt-2">
+                        <a href="{% url 'dashboard_municipio_eliminar_imagen' municipio.id %}" 
+                        class="text-red-600 hover:text-red-800 text-sm"
+                        onclick="return confirm('¿Eliminar esta imagen?')">
+                            <i class="fas fa-trash mr-1"></i> Eliminar imagen
+                        </a>
+                    </div>
+                    {% endif %}
+                
+            </div>
+        </div>
+
+        <!-- DATOS GENERALES -->
+        <div class="form-section">
+            <h3>📋 Datos Generales</h3>
+            <div class="grid-2">
+                <div>
+                    <label>Nombre *</label>
+                    <input type="text" name="nombre" value="{{ municipio.nombre|default:'' }}" required>
+                </div>
+                <div>
+                    <label>Cabecera municipal</label>
+                    <input type="text" name="cabecera_municipal" value="{{ municipio.cabecera_municipal|default:'' }}">
+                </div>
+                <div>
+                    <label>Población</label>
+                    <input type="number" name="poblacion" value="{{ municipio.poblacion|default:'' }}">
+                </div>
+                <div>
+                    <label>Superficie (km²)</label>
+                    <input type="number" step="0.01" name="superficie_km2" value="{{ municipio.superficie_km2|default:'' }}">
+                </div>
+                <div>
+                    <label>Densidad (hab/km²)</label>
+                    <input type="number" step="0.01" name="densidad_poblacional" value="{{ municipio.densidad_poblacional|default:'' }}">
+                </div>
+                <div>
+                    <label>Ranking población</label>
+                    <input type="number" name="ranking_poblacion" value="{{ municipio.ranking_poblacion|default:'' }}">
+                </div>
+                <div>
+                    <label>Número de localidades</label>
+                    <input type="number" name="numero_localidades" value="{{ municipio.numero_localidades|default:'' }}">
+                </div>
+                <div>
+                    <label>Actividad económica principal</label>
+                    <input type="text" name="actividad_economica_principal" value="{{ municipio.actividad_economica_principal|default:'' }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- ENERGÍA -->
+        <div class="form-section">
+            <h3>⚡ Energía</h3>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="produccion_petrolera" {% if municipio.produccion_petrolera %}checked{% endif %}> Producción petrolera</label>
+                <label><input type="checkbox" name="refinería" {% if municipio.refinería %}checked{% endif %}> Refinería</label>
+                <label><input type="checkbox" name="instalaciones_pemex" {% if municipio.instalaciones_pemex %}checked{% endif %}> Instalaciones PEMEX</label>
+                <label><input type="checkbox" name="oficinas_pemex" {% if municipio.oficinas_pemex %}checked{% endif %}> Oficinas PEMEX</label>
+                <label><input type="checkbox" name="nodo_energetico_estatal" {% if municipio.nodo_energetico_estatal %}checked{% endif %}> Nodo energético estatal</label>
+                <label><input type="checkbox" name="campos_petroleros" {% if municipio.campos_petroleros %}checked{% endif %}> Campos petroleros</label>
+            </div>
+            <div style="margin-top:0.5rem; max-width:200px;">
+                <label>Distancia a Refinería (km)</label>
+                <input type="number" name="distancia_refineria_km" value="{{ municipio.distancia_refineria_km|default:'' }}">
+            </div>
+        </div>
+
+        <!-- AGROINDUSTRIA -->
+        <div class="form-section">
+            <h3>🌾 Agroindustria</h3>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="actividad_agricola" {% if municipio.actividad_agricola %}checked{% endif %}> Actividad agrícola</label>
+                <label><input type="checkbox" name="actividad_ganadera" {% if municipio.actividad_ganadera %}checked{% endif %}> Actividad ganadera</label>
+            </div>
+            <div style="margin-top:0.5rem;">
+                <label>Cultivos principales</label>
+                <input type="text" name="cultivos_principales" value="{{ municipio.cultivos_principales|default:'' }}" placeholder="Ej: maíz, cacao, plátano">
+                <div class="help-text">Separados por coma</div>
+            </div>
+        </div>
+
+        <!-- LOGÍSTICA -->
+        <div class="form-section">
+            <h3>🚛 Logística</h3>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="puerto_maritimo" {% if municipio.puerto_maritimo %}checked{% endif %}> Puerto marítimo</label>
+                <label><input type="checkbox" name="estacion_tren_maya" {% if municipio.estacion_tren_maya %}checked{% endif %}> Estación Tren Maya</label>
+            </div>
+            <div class="grid-3" style="margin-top:0.5rem;">
+                <div>
+                    <label>Nombre del puerto</label>
+                    <input type="text" name="puerto_nombre" value="{{ municipio.puerto_nombre|default:'' }}">
+                </div>
+                <div>
+                    <label>Distancia a Villahermosa (km)</label>
+                    <input type="number" name="distancia_villahermosa_km" value="{{ municipio.distancia_villahermosa_km|default:'' }}">
+                </div>
+                <div>
+                    <label>Distancia a Dos Bocas (km)</label>
+                    <input type="number" name="distancia_dos_bocas_km" value="{{ municipio.distancia_dos_bocas_km|default:'' }}">
+                </div>
+                <div>
+                    <label>Distancia a Coatzacoalcos (km)</label>
+                    <input type="number" name="distancia_coatzacoalcos_km" value="{{ municipio.distancia_coatzacoalcos_km|default:'' }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- TURISMO -->
+        <div class="form-section">
+            <h3>🏨 Turismo</h3>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="zona_arqueologica" {% if municipio.zona_arqueologica %}checked{% endif %}> Zona arqueológica</label>
+                <label><input type="checkbox" name="turismo_naturaleza" {% if municipio.turismo_naturaleza %}checked{% endif %}> Turismo de naturaleza</label>
+                <label><input type="checkbox" name="ecoturismo" {% if municipio.ecoturismo %}checked{% endif %}> Ecoturismo</label>
+            </div>
+            <div style="margin-top:0.5rem;">
+                <label>Atractivos turísticos</label>
+                <textarea name="atractivos_turisticos" rows="2">{{ municipio.atractivos_turisticos|default:'' }}</textarea>
+            </div>
+        </div>
+
+        <!-- OPORTUNIDADES -->
+        <div class="form-section">
+            <h3>🎯 Oportunidades</h3>
+            <div>
+                <label>Sectores recomendados</label>
+                <textarea name="sectores_recomendados" rows="3">{{ municipio.sectores_recomendados|default:'' }}</textarea>
+                <div class="help-text">Sectores recomendados para invertir en este municipio</div>
+            </div>
+            <div style="margin-top:0.5rem;">
+                <label>Proyectos federales</label>
+                <input type="text" name="proyectos_federales" value="{{ municipio.proyectos_federales|default:'' }}" placeholder="Ej: Refinería Olmeca, Tren Maya">
+            </div>
+        </div>
+
+        <!-- INCENTIVOS -->
+        <div class="form-section">
+            <h3>💰 Incentivos Fiscales</h3>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="tiene_incentivos_fiscales" {% if municipio.tiene_incentivos_fiscales %}checked{% endif %}> Tiene incentivos fiscales</label>
+            </div>
+            <div class="grid-2" style="margin-top:0.5rem;">
+                <div>
+                    <label>Incentivo ISR</label>
+                    <input type="text" name="incentivo_isr" value="{{ municipio.incentivo_isr|default:'' }}" placeholder="Ej: 1/3 del ISR">
+                </div>
+                <div>
+                    <label>Incentivo IVA</label>
+                    <input type="text" name="incentivo_iva" value="{{ municipio.incentivo_iva|default:'' }}" placeholder="Ej: 50% del IVA">
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPA -->
+        <div class="form-section">
+            <h3>📍 Coordenadas (Mapa)</h3>
+            <div class="grid-2">
+                <div>
+                    <label>Latitud</label>
+                    <input type="number" step="0.0000001" name="latitud" value="{{ municipio.latitud|default:'' }}">
+                </div>
+                <div>
+                    <label>Longitud</label>
+                    <input type="number" step="0.0000001" name="longitud" value="{{ municipio.longitud|default:'' }}">
+                </div>
+            </div>
+            <div class="help-text">Coordenadas para mostrar el municipio en el mapa</div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="flex gap-4 mt-6 flex-wrap">
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save mr-2"></i> Guardar cambios
+            </button>
+            <a href="{% url 'dashboard_municipios' %}" class="btn-cancel">
+                <i class="fas fa-times mr-2"></i> Cancelar
+            </a>
+            {% if municipio %}
+            <a href="{% url 'info_general:municipio_detalle' municipio.nombre %}" target="_blank" class="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100 transition text-gray-600">
+                <i class="fas fa-external-link-alt mr-2"></i> Ver en web
+            </a>
+            {% endif %}
+        </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Previsualización de imagen al seleccionar un archivo
+    document.getElementById('id_imagen')?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const preview = document.getElementById('preview-image');
+                const placeholder = document.getElementById('no-image-placeholder');
+                if (preview) {
+                    preview.src = event.target.result;
+                } else {
+                    // Si no existe el elemento preview, lo creamos
+                    const container = document.querySelector('.image-preview-container');
+                    const newPreview = document.createElement('img');
+                    newPreview.id = 'preview-image';
+                    newPreview.src = event.target.result;
+                    newPreview.alt = 'Previsualización';
+                    if (placeholder) {
+                        placeholder.replaceWith(newPreview);
+                    } else {
+                        container.appendChild(newPreview);
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

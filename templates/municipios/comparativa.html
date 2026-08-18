@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Municipios de Tabasco{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/comparativa.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- ========================================== -->
+<!-- FONDO DE TEXTURA EN TODA LA PÁGINA        -->
+<!-- ========================================== -->
+<div class="seccion-fondo-cajas min-h-screen py-12">
+
+    <div class="container mx-auto px-4 max-w-7xl pt-20 md:pt-24 lg:pt-28">
+
+        <!-- ===== HEADER ===== -->
+         
+        <div class="page-header" data-aos="fade-down">
+            <div class="content">
+                <div class="badge-header">
+                    <i class="fas fa-map-marked-alt mr-2"></i> EXPLORA Y DESCUBRE
+                </div>
+                <h1>Municipios de <span>Tabasco</span></h1>
+                <p>Selecciona un municipio para conocer su potencial de inversión, recursos y oportunidades</p>
+            </div>
+        </div>
+
+        <!-- ===== BANNER DE CITAS ===== -->
+        <div class="cita-banner" data-aos="fade-up">
+            <div class="cita-texto">
+                <div class="cita-icono">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div>
+                    <p class="cita-titulo">📋 <span>¿Necesitas una cita?</span></p>
+                    <p class="cita-subtitulo">Agenda tu cita de manera rápida y sencilla para recibir atención personalizada</p>
+                </div>
+            </div>
+            <a href="{% url 'citas:agendar_cita' %}" class="btn-cita">
+                <i class="fas fa-calendar-plus"></i> Agendar cita
+            </a>
+        </div>
+
+        <!-- ===== MUNICIPIOS ===== -->
+        {% if municipios %}
+        <div class="municipios-grid">
+            {% for m in municipios %}
+            <div class="municipio-card" data-id="{{ m.id }}">
+
+                <!-- ===== IMAGEN DEL MUNICIPIO ===== -->
+                {% with nombre_imagen=m.nombre|lower|cut:" "|cut:"á"|cut:"é"|cut:"í"|cut:"ó"|cut:"ú"|cut:"ü"|cut:"ñ" %}
+                <div class="card-image" style="background-image: url('{% if m.imagen %}{{ m.imagen.url }}{% else %}{% static 'images/municipios/' %}{{ nombre_imagen }}.jpg{% endif %}'); background-color: #1f2937; background-size: cover; background-position: center;">
+                    <div class="overlay"></div>
+                    
+                    <!-- Fortaleza Tag -->
+                    {% if m.produccion_petrolera or m.refinería or m.instalaciones_pemex or m.oficinas_pemex or m.nodo_energetico_estatal or m.campos_petroleros %}
+                    <span class="fortaleza-tag">🛢 Energía</span>
+                    {% elif m.puerto_maritimo %}
+                    <span class="fortaleza-tag">🚢 Logística</span>
+                    {% elif m.actividad_agricola and m.actividad_ganadera %}
+                    <span class="fortaleza-tag">🌾 Agroindustria</span>
+                    {% elif m.actividad_agricola %}
+                    <span class="fortaleza-tag">🌾 Agricultura</span>
+                    {% elif m.actividad_ganadera %}
+                    <span class="fortaleza-tag">🐄 Ganadería</span>
+                    {% elif m.turismo_naturaleza %}
+                    <span class="fortaleza-tag">🏨 Turismo</span>
+                    {% elif m.zona_arqueologica %}
+                    <span class="fortaleza-tag">🏛️ Cultura</span>
+                    {% else %}
+                    <span class="fortaleza-tag">📈 Desarrollo</span>
+                    {% endif %}
+                    
+                    <!-- Rank Badge -->
+                    {% if m.ranking_poblacion %}
+                    <span class="rank-badge">#{{ m.ranking_poblacion }}</span>
+                    {% endif %}
+                </div>
+                {% endwith %}
+                
+                <div class="card-body">
+                    <div class="nombre">{{ m.nombre }}</div>
+                    <div class="cabecera"><i class="fas fa-map-pin mr-1"></i> {{ m.cabecera_municipal }}</div>
+                    
+                    <!-- ===== ETIQUETAS ===== -->
+                    <div class="municipio-tags">
+                        {% if m.estacion_tren_maya %}
+                        <span class="tag-tren"><i class="fas fa-train"></i> Tren Maya</span>
+                        {% endif %}
+                        
+                        {% if m.nombre == "Balancán" or m.nombre == "Tenosique" or m.nombre == "Emiliano Zapata" %}
+                        <span class="tag-estimulo"><i class="fas fa-coins"></i> Estímulos Fiscales</span>
+                        {% endif %}
+                        
+                        {% if m.nombre == "Teapa" %}
+                        <span class="tag-podebi"><i class="fas fa-award"></i> PODEBI</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="label">👥 Población</span>
+                            <span class="value">{{ m.poblacion|floatformat:0|default:"—" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">📏 Superficie</span>
+                            <span class="value">{% if m.superficie_km2 %}{{ m.superficie_km2|floatformat:0 }} km²{% else %}—{% endif %}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">📊 Densidad</span>
+                            <span class="value">{% if m.densidad_poblacional %}{{ m.densidad_poblacional|floatformat:0 }} hab/km²{% else %}—{% endif %}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">🏢 Actividad principal</span>
+                            <span class="value">{{ m.actividad_economica_principal|default:"—" }}</span>
+                        </div>
+                    </div>
+                    
+                    <a href="{% url 'ruta_emprendedor:registro_rapido' %}" class="btn-ruta">
+                        <i class="fas fa-rocket mr-1"></i> Comenzar Ruta
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 bg-white/5 rounded-2xl">
+            <i class="fas fa-city text-5xl text-gray-300 mb-4 block"></i>
+            <h3 class="text-gray-500 text-xl">No hay municipios disponibles</h3>
+            <p class="text-gray-400">Carga los datos desde el administrador</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+<!-- ========================================== -->
+<!-- FIN DEL FONDO DE TEXTURA                   -->
+<!-- ========================================== -->
+
+{% endblock %}
