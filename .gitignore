@@ -1,0 +1,12 @@
+(
+echo venv/
+echo .env
+echo __pycache__/
+echo *.py[cod]
+echo db.sqlite3
+echo staticfiles/
+echo media/
+echo *.rar
+echo logs/
+echo backup_core/
+) > .gitignore
