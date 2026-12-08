@@ -4,32 +4,31 @@ Django settings for ventanilla_digital project.
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+
+# Cargar variables de entorno
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-q=@n5&)_2_tc9@p7j%*iu!w9)v@a^f8sm5ja#kuz*vta9j3+pm'
+# ============================================================
+# SEGURIDAD
+# ============================================================
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-q=@n5&)_2_tc9@p7j%*iu!w9)v@a^f8sm5ja#kuz*vta9j3+pm')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False  # ← CAMBIA A False en producción
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# ✓ IMPORTANTE: Agrega tu dominio aquí
-ALLOWED_HOSTS = [
-    'chatbot-sigef.tabasco.gob.mx',
-    '127.0.0.1',
-    'localhost',
-]
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
-# ✓ Para producción con proxy inverso (Nginx/Apache)
+# Configuración para proxy inverso (Nginx/Apache)
 USE_X_FORWARDED_HOST = True
 USE_X_FORWARDED_PORT = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# Cambia DEBUG a False (cuando estés en producción)
-DEBUG = True
-
-# Application definition
+# ============================================================
+# APLICACIONES
+# ============================================================
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -73,51 +72,64 @@ TEMPLATES = [
     },
 ]
 
-# Archivos estáticos y media
-STATIC_URL = '/static/'  # ← Cambia a '/static/' con slash
+WSGI_APPLICATION = 'ventanilla_digital.wsgi.application'
+
+# ============================================================
+# BASE DE DATOS (PostgreSQL en producción, SQLite en local)
+# ============================================================
+if os.environ.get('DB_ENGINE') == 'django.db.backends.postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME'),
+            'USER': os.environ.get('DB_USER'),
+            'PASSWORD': os.environ.get('DB_PASSWORD'),
+            'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+# ============================================================
+# ARCHIVOS ESTÁTICOS Y MEDIA
+# ============================================================
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-# ✓ Descomenta para producción
-STATIC_ROOT = BASE_DIR / 'staticfiles'  # ← Descomenta esta línea
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-WSGI_APPLICATION = 'ventanilla_digital.wsgi.application'
-
-# Database
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
-
-# Password validation
+# ============================================================
+# VALIDACIÓN DE CONTRASEÑAS
+# ============================================================
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Internationalization
+# ============================================================
+# INTERNACIONALIZACIÓN
+# ============================================================
 LANGUAGE_CODE = 'es-mx'
 TIME_ZONE = 'America/Mexico_City'
 USE_I18N = True
 USE_TZ = True
 
-# Configuraciones adicionales
+# ============================================================
+# CONFIGURACIONES ADICIONALES
+# ============================================================
 APPEND_SLASH = True
 
-# Configuración de autenticación
+# Autenticación
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'ruta_emprendedor:dashboard'
 LOGOUT_REDIRECT_URL = 'inicio'
